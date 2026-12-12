@@ -1,0 +1,84 @@
+name: sloukaqa
+
+x-app: &app
+  image: sloukaqa-backend:local
+  environment:
+    DB__DSN: postgresql+asyncpg://slouka:${QA_DB_PASSWORD:?}@database:5432/slouka
+    REDIS__DSN: redis://redis:6379/0
+    AUTH__JWT_SECRET: ${QA_JWT_SECRET:?}
+    AUTH__CONFIRMATION_SECRET: ${QA_CONFIRMATION_SECRET:?}
+    APP__BASE_URL: http://localhost:18765
+    SMTP__HOST: mailpit
+    SMTP__PORT: "1025"
+    SMTP__FROM_EMAIL: qa@example.org
+    SMTP__USE_TLS: "false"
+    SMTP__START_TLS: "false"
+
+services:
+  api:
+    <<: *app
+    build:
+      context: ${SLOUKA_BACKEND_DIR:-../../backend}
+      dockerfile_inline: |
+        FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim
+        WORKDIR /app
+        COPY pyproject.toml uv.lock ./
+        RUN uv sync --locked --no-dev --no-install-project --no-cache
+        COPY src src
+        COPY migrations migrations
+        COPY alembic.ini .
+        ENV PATH="/app/.venv/bin:$$PATH"
+    command: ["uvicorn", "src.main:create_app", "--factory", "--no-proxy-headers", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:18765:8000"]
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      database: {condition: service_healthy}
+  worker:
+    <<: *app
+    command: ["taskiq", "worker", "src.worker.bootstrap:broker", "--workers", "1", "--max-async-tasks", "4"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      mailpit: {condition: service_started}
+    restart: unless-stopped
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: slouka
+      POSTGRES_PASSWORD: ${QA_DB_PASSWORD:?}
+      POSTGRES_DB: slouka
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "slouka", "-d", "slouka"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["queue:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit:v1.27
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes: ["mail:/data"]
+    ports: ["127.0.0.1:18766:8025"]
+    restart: unless-stopped
+
+volumes:
+  database:
+  queue:
+  mail:

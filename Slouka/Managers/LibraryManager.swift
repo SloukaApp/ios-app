@@ -1,0 +1,160 @@
+import Foundation
+import Observation
+
+@MainActor @Observable
+final class LibraryManager {
+    let api: APIClient
+    let account: Account
+    let cache: LibraryCache
+    private(set) var decks: [Deck] = []
+    private(set) var cards: [String: [Card]] = [:]
+    private var revisions: [String: Int] = [:]
+
+    init(api: APIClient, account: Account, cache: LibraryCache) {
+        self.api = api
+        self.account = account
+        self.cache = cache
+    }
+
+    func restore() throws { decks = try cache.read("decks") ?? [] }
+
+    func refreshDecks() async throws {
+        let revision = revisions["decks", default: 0]
+        let result: [Deck] = try await allPages("decks/")
+        guard revision == revisions["decks", default: 0] else { return }
+        try storeDecks(result)
+    }
+
+    func saveDeck(_ name: String, existing: Deck?) async throws {
+        let path = existing.map { "decks/\($0.id)" } ?? "decks/"
+        var deck: Deck = try await api.request(existing == nil ? "POST" : "PATCH", path, owner: account.sessionId,
+                                               body: APIClient.body(["name": name.trimmed]))
+        deck.cardCounts = decks.first { $0.id == deck.id }?.cardCounts ?? CardCounts()
+        var updated = decks
+        if let index = updated.firstIndex(where: { $0.id == deck.id }) { updated[index] = deck }
+        else { updated.insert(deck, at: 0) }
+        try storeDecks(updated)
+    }
+
+    func deleteDeck(_ deck: Deck) async throws {
+        try await delete("decks/\(deck.id)")
+        let updated = decks.filter { $0.id != deck.id }
+        try cache.transaction {
+            try cache.removeTree("deck/\(deck.id)")
+            try cache.write(updated, to: "decks")
+        }
+        revisions["decks", default: 0] += 1
+        revisions[deck.id, default: 0] += 1
+        revisions["deleted/\(deck.id)", default: 0] += 1
+        decks = updated
+        cards[deck.id] = nil
+    }
+
+    func restoreCards(in deck: String) throws {
+        if cards[deck] == nil { cards[deck] = try cache.read("deck/\(deck)/cards") ?? [] }
+    }
+
+    func refreshCards(in deck: String) async throws {
+        let revision = revisions[deck, default: 0]
+        let result: [Card] = try await allPages("decks/\(deck)/cards/")
+        guard revision == revisions[deck, default: 0] else { return }
+        try cache.transaction { try cache.write(result, to: "deck/\(deck)/cards") }
+        revisions[deck, default: 0] += 1
+        cards[deck] = result
+    }
+
+    private func allPages<T: Codable & Identifiable>(_ path: String) async throws -> [T] {
+        var result = [T]()
+        var seen = Set<T.ID>()
+        var offset = 0
+        while true {
+            let page: Page<T> = try await api.request("GET", path, owner: account.sessionId,
+                query: [.init(name: "limit", value: "50"), .init(name: "offset", value: String(offset))])
+            let fresh = page.items.filter { seen.insert($0.id).inserted }
+            result.append(contentsOf: fresh)
+            offset += page.items.count
+            if fresh.isEmpty || offset >= page.total { return result }
+        }
+    }
+
+    private func storeDecks(_ result: [Deck]) throws {
+        try cache.transaction { try cache.write(result, to: "decks") }
+        revisions["decks", default: 0] += 1
+        decks = result
+    }
+
+    func cachedCard(_ id: String, deck: String) throws -> Card? { try cache.read("deck/\(deck)/card/\(id)") }
+
+    func fetchCard(_ id: String, deck: String) async throws -> Card {
+        let revision = revisions["card/\(deck)/\(id)", default: 0]
+        let deletion = revisions["deleted/\(deck)", default: 0]
+        let card: Card = try await api.request("GET", "decks/\(deck)/cards/\(id)", owner: account.sessionId)
+        guard deletion == revisions["deleted/\(deck)", default: 0] else { throw CancellationError() }
+        if revision != revisions["card/\(deck)/\(id)", default: 0] {
+            guard let newer = try cachedCard(id, deck: deck) else { throw CancellationError() }
+            return newer
+        }
+        try record(card, deck: deck)
+        return card
+    }
+
+    func createCard(_ request: NewCard, deck: String) async throws -> Card {
+        try await api.request("POST", "decks/\(deck)/cards/", owner: account.sessionId, body: APIClient.body(request))
+    }
+
+    func record(_ card: Card, deck: String, created: Bool = false) throws {
+        try restoreCards(in: deck)
+        var list = cards[deck] ?? []
+        var updatedDecks = decks
+        if let index = list.firstIndex(where: { $0.id == card.id }) { list[index] = card }
+        else { list.insert(card, at: 0) }
+        if created, let index = updatedDecks.firstIndex(where: { $0.id == deck }) {
+            updatedDecks[index].cardCounts?.total += 1
+            if card.isNew { updatedDecks[index].cardCounts?.new += 1 }
+        }
+        try cache.transaction {
+            try cache.write(list, to: "deck/\(deck)/cards")
+            if card.meanings != nil { try cache.write(card, to: "deck/\(deck)/card/\(card.id)") }
+            if created { try cache.write(updatedDecks, to: "decks") }
+        }
+        revisions[deck, default: 0] += 1
+        revisions["card/\(deck)/\(card.id)", default: 0] += 1
+        cards[deck] = list
+        if created {
+            revisions["decks", default: 0] += 1
+            decks = updatedDecks
+        }
+    }
+
+    func deleteCard(_ card: Card, deck: String) async throws {
+        try await delete("decks/\(deck)/cards/\(card.id)")
+        try restoreCards(in: deck)
+        let remaining = (cards[deck] ?? []).filter { $0.id != card.id }
+        try cache.transaction {
+            try cache.write(remaining, to: "deck/\(deck)/cards")
+            try cache.removeTree("deck/\(deck)/card/\(card.id)")
+        }
+        revisions[deck, default: 0] += 1
+        revisions["card/\(deck)/\(card.id)", default: 0] += 1
+        cards[deck] = remaining
+        var updated = decks
+        if let i = updated.firstIndex(where: { $0.id == deck }), var counts = updated[i].cardCounts {
+            counts.total = max(0, counts.total - 1)
+            if card.isNew { counts.new = max(0, counts.new - 1) }
+            updated[i].cardCounts = counts
+            try storeDecks(updated)
+        }
+        // The deletion is already committed. Refresh the server's due count when connected.
+        try? await refreshDecks()
+    }
+
+    func delete(_ path: String) async throws {
+        do { _ = try await api.data("DELETE", path, owner: account.sessionId) }
+        catch let failure as HTTPFailure where failure.status == 404 {}
+    }
+
+    func search(_ term: String, page: Int) async throws -> SearchPage {
+        try await api.request("GET", "search", owner: account.sessionId,
+                              query: [.init(name: "query", value: term), .init(name: "page", value: String(page))])
+    }
+}

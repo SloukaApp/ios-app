@@ -1,0 +1,824 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		011254FF7B542A2E5FEF9AA6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 86A61D8EB0FC94E90F4F1308 /* Assets.xcassets */; };
+		025EF8D881A17F36E512500D /* AuthenticationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0826F51169C1BB1C8E5A5A60 /* AuthenticationView.swift */; };
+		06FB7C6D47A0E060FA4672E6 /* SloukaQAApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A182D4DC3F8D49F87DA237C6 /* SloukaQAApp.swift */; };
+		095E76814C9BFE60271EB5CD /* HTTPTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F896B4C5ECEB5987AC47C33 /* HTTPTransport.swift */; };
+		095E9D898037E8C81F9045B2 /* AccountStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BB1B1C51A89E0A22A9346AF /* AccountStorage.swift */; };
+		09F54F641AD73EE1023D5414 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB281883D1FF705A90A9475 /* Account.swift */; };
+		0A50C72163675FE96DFF99E4 /* TokenRefreshTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24FB9E3CA6F58670182DC39 /* TokenRefreshTests.swift */; };
+		0BDBB5FBADEA57890EDE134E /* ClubCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77903772095E742845E602CC /* ClubCard.swift */; };
+		0C4E835B71E6160288446C1C /* LibraryCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A1B8219C0C85FF1113D5AB /* LibraryCache.swift */; };
+		0DE416D15071214A0FDE0FA8 /* AuthenticationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0826F51169C1BB1C8E5A5A60 /* AuthenticationView.swift */; };
+		0F890A1919D00BBFC07949FE /* CardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693505981CE25129072AE4A0 /* CardsView.swift */; };
+		169FA6D91612ADB5198AB6A7 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D0EB4021D7A2AB28CBA652 /* Library.swift */; };
+		188C3BD896AA44C12107D413 /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B418E9DB5E02763A8587BB6 /* SharedViews.swift */; };
+		1D92A0EC34F260368E4DC3DE /* AccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8166B30157E063C1274B2F5B /* AccountTests.swift */; };
+		1F735A6BCBA0501B14916ED4 /* LibraryCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A1B8219C0C85FF1113D5AB /* LibraryCache.swift */; };
+		21D59F40A46F647DA16A3DDF /* OpeningTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80E41D9CC25B00E6935774E /* OpeningTransition.swift */; };
+		32214156AA49A7574D949222 /* LibraryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD1A6184ADA6D4EE4E22CE24 /* LibraryManager.swift */; };
+		33A1953FAB45F1EF93D003AD /* DeckTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2276CD525D3A6A3D3378D21E /* DeckTransition.swift */; };
+		363CE6A1657CA9899FAD43A7 /* SearchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */; };
+		3C63DCD9A3732806C871E3F1 /* PracticeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90120CA284F1A5DBF35733E /* PracticeManager.swift */; };
+		3DB5ABC05A0B75F34D2CF9F7 /* TestServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B5B243D1DA4287FB4BF0FE /* TestServer.swift */; };
+		3E1E439E2BDFF954B4CA7C07 /* HTTPTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F896B4C5ECEB5987AC47C33 /* HTTPTransport.swift */; };
+		417AEE54D7790E5F96872C9D /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D20F12A4AE7D820FC3971E /* PracticeView.swift */; };
+		433CC609F10CC7522CB01AAF /* CardEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B556EE0267AA621DD37F505 /* CardEditor.swift */; };
+		4A0B60F1CF09B16174E2EC3C /* CardEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962B7E35F58F162655D73FE3 /* CardEditorView.swift */; };
+		4E1B1788E02B283FCB7EC2C3 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91736BB47408A1B44DCB497B /* AccountView.swift */; };
+		4F55F6E69267909311122120 /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E54C39D7C2FBC5F2C9841B /* Practice.swift */; };
+		529A53962D83D2FAE4C09A01 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D0EB4021D7A2AB28CBA652 /* Library.swift */; };
+		529AD9E2AEBFA025810C92CD /* DecksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58396AB1F577FCCC6BCDCBBB /* DecksView.swift */; };
+		576E7A83A2C9222E47D851BC /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A416400DBA8B1F3F51C72F /* APIClient.swift */; };
+		62C171FB2F8F77FE6CE19B58 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E9687581235A42CFA3F1CB32 /* Foundation.framework */; };
+		64D6FA0587BD712099902B4D /* AccountManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02C333FDAF687220BD01C5E /* AccountManager.swift */; };
+		678DB601D3EF070551C34531 /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E54C39D7C2FBC5F2C9841B /* Practice.swift */; };
+		68E0F2E6D2C9947FEFFF694B /* PasswordTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999ABF008F1A925D05F1B5AC /* PasswordTicket.swift */; };
+		6DD1A18303D74E315DD0D28F /* LibraryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD1A6184ADA6D4EE4E22CE24 /* LibraryManager.swift */; };
+		6ED3DC26024C475A1C2C43FA /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D99A0CAD1A6D66A795C05CB /* HomeView.swift */; };
+		71625A02F661444C7F4A7B69 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB281883D1FF705A90A9475 /* Account.swift */; };
+		727A89E5D043E1C45DB3C006 /* LibraryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD1A6184ADA6D4EE4E22CE24 /* LibraryManager.swift */; };
+		744A66BEBA775942EF1B8DF6 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A416400DBA8B1F3F51C72F /* APIClient.swift */; };
+		771F137B5E32E2923C6EB0E6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D99A0CAD1A6D66A795C05CB /* HomeView.swift */; };
+		7C11C4EC86FECEF91720A0A5 /* ClubCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77903772095E742845E602CC /* ClubCard.swift */; };
+		7CD0F55E52226E7F8024E48A /* DeckTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2276CD525D3A6A3D3378D21E /* DeckTransition.swift */; };
+		869932AF5AF7F8A8921D7565 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91736BB47408A1B44DCB497B /* AccountView.swift */; };
+		86C5572BE508AD2DA8797647 /* PracticeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90120CA284F1A5DBF35733E /* PracticeManager.swift */; };
+		8AF9D218A642574C6B521723 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB281883D1FF705A90A9475 /* Account.swift */; };
+		91A13C6C8DA05D2A491B2B83 /* DictionaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CEBB6BD2A2EA394FBBBF771 /* DictionaryView.swift */; };
+		9290FA7BD4861CA4887595B8 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A416400DBA8B1F3F51C72F /* APIClient.swift */; };
+		92AC188E4652EB008D308390 /* DictionaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CEBB6BD2A2EA394FBBBF771 /* DictionaryView.swift */; };
+		948474749C605659349EC1F4 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D0EB4021D7A2AB28CBA652 /* Library.swift */; };
+		9C1455A3223D576CF11822F4 /* OpeningTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80E41D9CC25B00E6935774E /* OpeningTransition.swift */; };
+		9E25B20C6C56B990E983CF15 /* CardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693505981CE25129072AE4A0 /* CardsView.swift */; };
+		9E7576EAD79AFE4864872B36 /* SearchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */; };
+		A15409B68F15F06277F569D2 /* PracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7D0D92A0E23D2D5982746B7 /* PracticeTests.swift */; };
+		A32CB3DC622C658D2D8F4309 /* CardEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B556EE0267AA621DD37F505 /* CardEditor.swift */; };
+		A4DD1CB79509700506F0E41D /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D20F12A4AE7D820FC3971E /* PracticeView.swift */; };
+		A8AF4CEBAA762B4EED5C2819 /* CardEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962B7E35F58F162655D73FE3 /* CardEditorView.swift */; };
+		B10A0262F0D8CF0EDDD63521 /* RegistrationLetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC3EDB6FCBF7AAEFAEBF95F /* RegistrationLetter.swift */; };
+		B11941B3D5D48776F1CD7EA4 /* LibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 649D009782576C234CEC0E9F /* LibraryTests.swift */; };
+		B2D6288C61ED17108FDFDBD4 /* SloukaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF4A90DD3D86CF4E3450C15 /* SloukaApp.swift */; };
+		BBA5FB740F48DCC4F680E286 /* AccountStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BB1B1C51A89E0A22A9346AF /* AccountStorage.swift */; };
+		BE72DC7351AB8B1147D04DA9 /* MotionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023A1CB9B3E82CEA2516485E /* MotionViews.swift */; };
+		C17B9F4DF591609F66355424 /* SloukaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF4A90DD3D86CF4E3450C15 /* SloukaApp.swift */; };
+		D0874ECF859DC1E50D4501B9 /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B418E9DB5E02763A8587BB6 /* SharedViews.swift */; };
+		D22C7E3D8A6E66640134E0F3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 86A61D8EB0FC94E90F4F1308 /* Assets.xcassets */; };
+		D4360D8389A4F3F50EC8DF0D /* AccountManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02C333FDAF687220BD01C5E /* AccountManager.swift */; };
+		DB975F18FD1426D3AEF7F8E8 /* LibraryCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A1B8219C0C85FF1113D5AB /* LibraryCache.swift */; };
+		DCA11FEDB3509BD8311792AB /* PracticeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90120CA284F1A5DBF35733E /* PracticeManager.swift */; };
+		DE3377D8783DA09625F2560F /* SearchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */; };
+		DEE0C21F0748809E67A8115D /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E54C39D7C2FBC5F2C9841B /* Practice.swift */; };
+		DEEA9FC48CC52B631D1B0581 /* RegistrationLetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC3EDB6FCBF7AAEFAEBF95F /* RegistrationLetter.swift */; };
+		E7430ADDE3FF32958604853B /* CardEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B556EE0267AA621DD37F505 /* CardEditor.swift */; };
+		E82BD32787CF3B09E4F540A5 /* PasswordTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999ABF008F1A925D05F1B5AC /* PasswordTicket.swift */; };
+		EA9658F3502A06AAA9CD8138 /* HTTPTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F896B4C5ECEB5987AC47C33 /* HTTPTransport.swift */; };
+		EAE3FFDFEF62E4B0FC7889F5 /* DecksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58396AB1F577FCCC6BCDCBBB /* DecksView.swift */; };
+		ED2B8BFB3E9CCDAA9B28B97C /* AccountManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02C333FDAF687220BD01C5E /* AccountManager.swift */; };
+		F50E917FED8450AF56055E05 /* MotionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023A1CB9B3E82CEA2516485E /* MotionViews.swift */; };
+		F747E52EFA087BCD870448E2 /* AccountStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BB1B1C51A89E0A22A9346AF /* AccountStorage.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		023A1CB9B3E82CEA2516485E /* MotionViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MotionViews.swift; sourceTree = "<group>"; };
+		0826F51169C1BB1C8E5A5A60 /* AuthenticationView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuthenticationView.swift; sourceTree = "<group>"; };
+		0BB1B1C51A89E0A22A9346AF /* AccountStorage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountStorage.swift; sourceTree = "<group>"; };
+		11E54C39D7C2FBC5F2C9841B /* Practice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Practice.swift; sourceTree = "<group>"; };
+		1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SearchManager.swift; sourceTree = "<group>"; };
+		2276CD525D3A6A3D3378D21E /* DeckTransition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeckTransition.swift; sourceTree = "<group>"; };
+		28D20F12A4AE7D820FC3971E /* PracticeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
+		3F896B4C5ECEB5987AC47C33 /* HTTPTransport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HTTPTransport.swift; sourceTree = "<group>"; };
+		4C106F97AF38C8DD6F441F13 /* SloukaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SloukaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4CEBB6BD2A2EA394FBBBF771 /* DictionaryView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DictionaryView.swift; sourceTree = "<group>"; };
+		4D3DD88E9DF4ABCA245666FA /* SloukaQA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SloukaQA.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D99A0CAD1A6D66A795C05CB /* HomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		58396AB1F577FCCC6BCDCBBB /* DecksView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DecksView.swift; sourceTree = "<group>"; };
+		5EC3EDB6FCBF7AAEFAEBF95F /* RegistrationLetter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RegistrationLetter.swift; sourceTree = "<group>"; };
+		649D009782576C234CEC0E9F /* LibraryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LibraryTests.swift; sourceTree = "<group>"; };
+		66809E1DD5D4960B38D38A4C /* compose.yaml */ = {isa = PBXFileReference; includeInIndex = 1; path = compose.yaml; sourceTree = "<group>"; };
+		67A416400DBA8B1F3F51C72F /* APIClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		693505981CE25129072AE4A0 /* CardsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardsView.swift; sourceTree = "<group>"; };
+		6B556EE0267AA621DD37F505 /* CardEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardEditor.swift; sourceTree = "<group>"; };
+		72B5B243D1DA4287FB4BF0FE /* TestServer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestServer.swift; sourceTree = "<group>"; };
+		77903772095E742845E602CC /* ClubCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClubCard.swift; sourceTree = "<group>"; };
+		7B418E9DB5E02763A8587BB6 /* SharedViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedViews.swift; sourceTree = "<group>"; };
+		8166B30157E063C1274B2F5B /* AccountTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountTests.swift; sourceTree = "<group>"; };
+		86A61D8EB0FC94E90F4F1308 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		91736BB47408A1B44DCB497B /* AccountView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		962B7E35F58F162655D73FE3 /* CardEditorView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardEditorView.swift; sourceTree = "<group>"; };
+		999ABF008F1A925D05F1B5AC /* PasswordTicket.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PasswordTicket.swift; sourceTree = "<group>"; };
+		A182D4DC3F8D49F87DA237C6 /* SloukaQAApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SloukaQAApp.swift; sourceTree = "<group>"; };
+		ABBC875CAB6A239F0D47F706 /* start-backend.command */ = {isa = PBXFileReference; includeInIndex = 1; path = "start-backend.command"; sourceTree = "<group>"; };
+		B80E41D9CC25B00E6935774E /* OpeningTransition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OpeningTransition.swift; sourceTree = "<group>"; };
+		B90120CA284F1A5DBF35733E /* PracticeManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeManager.swift; sourceTree = "<group>"; };
+		C02C333FDAF687220BD01C5E /* AccountManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountManager.swift; sourceTree = "<group>"; };
+		CF631F24085139A1CD9C4206 /* Slouka.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Slouka.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5D0EB4021D7A2AB28CBA652 /* Library.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		D7D0D92A0E23D2D5982746B7 /* PracticeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeTests.swift; sourceTree = "<group>"; };
+		DCB281883D1FF705A90A9475 /* Account.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
+		DD1A6184ADA6D4EE4E22CE24 /* LibraryManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LibraryManager.swift; sourceTree = "<group>"; };
+		E24FB9E3CA6F58670182DC39 /* TokenRefreshTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TokenRefreshTests.swift; sourceTree = "<group>"; };
+		E3A1B8219C0C85FF1113D5AB /* LibraryCache.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LibraryCache.swift; sourceTree = "<group>"; };
+		E9687581235A42CFA3F1CB32 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		EE940D00ACE71D02F14EF1AB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FFF4A90DD3D86CF4E3450C15 /* SloukaApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SloukaApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		00B6A41443873C12F58B75FB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		73E141B19E9EAD1E36082209 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8815AAC296D1E74FFFEBD114 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				62C171FB2F8F77FE6CE19B58 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1874BE166E1099CDC61E690F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				C96F9347B842DE158210CC02 /* iOS */,
+				67801E935CEFEFC97C16683F /* OS X */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		26861E7F0BF1D11D0BCA5AAB = {
+			isa = PBXGroup;
+			children = (
+				B5999500A3732839CFEF46B1 /* Products */,
+				1874BE166E1099CDC61E690F /* Frameworks */,
+				83B025D6AA85C70E9F28ED49 /* Slouka */,
+				F4CE0F34BF3680E9064A95BF /* SloukaTests */,
+				B11AC57B5BD583DCC610F8F4 /* SloukaQA */,
+			);
+			sourceTree = "<group>";
+		};
+		2B59BE341729B0F9A49EF208 /* Managers */ = {
+			isa = PBXGroup;
+			children = (
+				67A416400DBA8B1F3F51C72F /* APIClient.swift */,
+				C02C333FDAF687220BD01C5E /* AccountManager.swift */,
+				0BB1B1C51A89E0A22A9346AF /* AccountStorage.swift */,
+				6B556EE0267AA621DD37F505 /* CardEditor.swift */,
+				3F896B4C5ECEB5987AC47C33 /* HTTPTransport.swift */,
+				E3A1B8219C0C85FF1113D5AB /* LibraryCache.swift */,
+				DD1A6184ADA6D4EE4E22CE24 /* LibraryManager.swift */,
+				B90120CA284F1A5DBF35733E /* PracticeManager.swift */,
+				1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */,
+			);
+			path = Managers;
+			sourceTree = "<group>";
+		};
+		2F81FF0AA3A15A237D5928A4 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				DCB281883D1FF705A90A9475 /* Account.swift */,
+				D5D0EB4021D7A2AB28CBA652 /* Library.swift */,
+				11E54C39D7C2FBC5F2C9841B /* Practice.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		67801E935CEFEFC97C16683F /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
+		83B025D6AA85C70E9F28ED49 /* Slouka */ = {
+			isa = PBXGroup;
+			children = (
+				86A61D8EB0FC94E90F4F1308 /* Assets.xcassets */,
+				2B59BE341729B0F9A49EF208 /* Managers */,
+				2F81FF0AA3A15A237D5928A4 /* Models */,
+				FFF4A90DD3D86CF4E3450C15 /* SloukaApp.swift */,
+				851B3220616BF2AEFF81D699 /* Views */,
+			);
+			path = Slouka;
+			sourceTree = "<group>";
+		};
+		851B3220616BF2AEFF81D699 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				91736BB47408A1B44DCB497B /* AccountView.swift */,
+				0826F51169C1BB1C8E5A5A60 /* AuthenticationView.swift */,
+				962B7E35F58F162655D73FE3 /* CardEditorView.swift */,
+				693505981CE25129072AE4A0 /* CardsView.swift */,
+				77903772095E742845E602CC /* ClubCard.swift */,
+				2276CD525D3A6A3D3378D21E /* DeckTransition.swift */,
+				B80E41D9CC25B00E6935774E /* OpeningTransition.swift */,
+				58396AB1F577FCCC6BCDCBBB /* DecksView.swift */,
+				4CEBB6BD2A2EA394FBBBF771 /* DictionaryView.swift */,
+				4D99A0CAD1A6D66A795C05CB /* HomeView.swift */,
+				023A1CB9B3E82CEA2516485E /* MotionViews.swift */,
+				999ABF008F1A925D05F1B5AC /* PasswordTicket.swift */,
+				28D20F12A4AE7D820FC3971E /* PracticeView.swift */,
+				5EC3EDB6FCBF7AAEFAEBF95F /* RegistrationLetter.swift */,
+				7B418E9DB5E02763A8587BB6 /* SharedViews.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B11AC57B5BD583DCC610F8F4 /* SloukaQA */ = {
+			isa = PBXGroup;
+			children = (
+				A182D4DC3F8D49F87DA237C6 /* SloukaQAApp.swift */,
+				66809E1DD5D4960B38D38A4C /* compose.yaml */,
+				ABBC875CAB6A239F0D47F706 /* start-backend.command */,
+				EE940D00ACE71D02F14EF1AB /* Info.plist */,
+			);
+			name = SloukaQA;
+			path = SloukaQA;
+			sourceTree = "<group>";
+		};
+		B5999500A3732839CFEF46B1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CF631F24085139A1CD9C4206 /* Slouka.app */,
+				4C106F97AF38C8DD6F441F13 /* SloukaTests.xctest */,
+				4D3DD88E9DF4ABCA245666FA /* SloukaQA.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C96F9347B842DE158210CC02 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				E9687581235A42CFA3F1CB32 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		F4CE0F34BF3680E9064A95BF /* SloukaTests */ = {
+			isa = PBXGroup;
+			children = (
+				8166B30157E063C1274B2F5B /* AccountTests.swift */,
+				649D009782576C234CEC0E9F /* LibraryTests.swift */,
+				D7D0D92A0E23D2D5982746B7 /* PracticeTests.swift */,
+				72B5B243D1DA4287FB4BF0FE /* TestServer.swift */,
+				E24FB9E3CA6F58670182DC39 /* TokenRefreshTests.swift */,
+			);
+			path = SloukaTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		042CBFC383DF6D53B88E3A04 /* Slouka */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D841F437623A9D9C9E48236D /* Build configuration list for PBXNativeTarget "Slouka" */;
+			buildPhases = (
+				D03542B9189F42736299D3E9 /* Sources */,
+				73E141B19E9EAD1E36082209 /* Frameworks */,
+				9ACEEA0B2247736535D66578 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Slouka;
+			productName = Slouka;
+			productReference = CF631F24085139A1CD9C4206 /* Slouka.app */;
+			productType = "com.apple.product-type.application";
+		};
+		473A3E624AE42D6958B9F129 /* SloukaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00D719C6272C81BA00B8DB9 /* Build configuration list for PBXNativeTarget "SloukaTests" */;
+			buildPhases = (
+				BA89409B255BC769C0D792C9 /* Sources */,
+				00B6A41443873C12F58B75FB /* Frameworks */,
+				A5FB95A8F4955C8497E40DB8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SloukaTests;
+			productName = SloukaTests;
+			productReference = 4C106F97AF38C8DD6F441F13 /* SloukaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B1517CFA246E2FA7E474D771 /* SloukaQA */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B8F01D83882633263C36470D /* Build configuration list for PBXNativeTarget "SloukaQA" */;
+			buildPhases = (
+				E109FEB96522FB11FF558775 /* Sources */,
+				8815AAC296D1E74FFFEBD114 /* Frameworks */,
+				71A3007AB226BEB52F86ED8A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SloukaQA;
+			productName = SloukaQA;
+			productReference = 4D3DD88E9DF4ABCA245666FA /* SloukaQA.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		214600A0F093AB8DAD5406C4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					042CBFC383DF6D53B88E3A04 = {
+						DevelopmentTeam = 9JD7YP4622;
+						ProvisioningStyle = Automatic;
+					};
+					473A3E624AE42D6958B9F129 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 805ECB7B745BC33BBBC8CEE3 /* Build configuration list for PBXProject "Slouka" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 26861E7F0BF1D11D0BCA5AAB;
+			productRefGroup = B5999500A3732839CFEF46B1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				042CBFC383DF6D53B88E3A04 /* Slouka */,
+				473A3E624AE42D6958B9F129 /* SloukaTests */,
+				B1517CFA246E2FA7E474D771 /* SloukaQA */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		71A3007AB226BEB52F86ED8A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D22C7E3D8A6E66640134E0F3 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9ACEEA0B2247736535D66578 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				011254FF7B542A2E5FEF9AA6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5FB95A8F4955C8497E40DB8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BA89409B255BC769C0D792C9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				744A66BEBA775942EF1B8DF6 /* APIClient.swift in Sources */,
+				64D6FA0587BD712099902B4D /* AccountManager.swift in Sources */,
+				F747E52EFA087BCD870448E2 /* AccountStorage.swift in Sources */,
+				A32CB3DC622C658D2D8F4309 /* CardEditor.swift in Sources */,
+				095E76814C9BFE60271EB5CD /* HTTPTransport.swift in Sources */,
+				DB975F18FD1426D3AEF7F8E8 /* LibraryCache.swift in Sources */,
+				32214156AA49A7574D949222 /* LibraryManager.swift in Sources */,
+				3C63DCD9A3732806C871E3F1 /* PracticeManager.swift in Sources */,
+				9E7576EAD79AFE4864872B36 /* SearchManager.swift in Sources */,
+				8AF9D218A642574C6B521723 /* Account.swift in Sources */,
+				529A53962D83D2FAE4C09A01 /* Library.swift in Sources */,
+				DEE0C21F0748809E67A8115D /* Practice.swift in Sources */,
+				1D92A0EC34F260368E4DC3DE /* AccountTests.swift in Sources */,
+				B11941B3D5D48776F1CD7EA4 /* LibraryTests.swift in Sources */,
+				A15409B68F15F06277F569D2 /* PracticeTests.swift in Sources */,
+				3DB5ABC05A0B75F34D2CF9F7 /* TestServer.swift in Sources */,
+				0A50C72163675FE96DFF99E4 /* TokenRefreshTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D03542B9189F42736299D3E9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9290FA7BD4861CA4887595B8 /* APIClient.swift in Sources */,
+				D4360D8389A4F3F50EC8DF0D /* AccountManager.swift in Sources */,
+				095E9D898037E8C81F9045B2 /* AccountStorage.swift in Sources */,
+				433CC609F10CC7522CB01AAF /* CardEditor.swift in Sources */,
+				3E1E439E2BDFF954B4CA7C07 /* HTTPTransport.swift in Sources */,
+				0C4E835B71E6160288446C1C /* LibraryCache.swift in Sources */,
+				727A89E5D043E1C45DB3C006 /* LibraryManager.swift in Sources */,
+				DCA11FEDB3509BD8311792AB /* PracticeManager.swift in Sources */,
+				DE3377D8783DA09625F2560F /* SearchManager.swift in Sources */,
+				71625A02F661444C7F4A7B69 /* Account.swift in Sources */,
+				948474749C605659349EC1F4 /* Library.swift in Sources */,
+				4F55F6E69267909311122120 /* Practice.swift in Sources */,
+				C17B9F4DF591609F66355424 /* SloukaApp.swift in Sources */,
+				869932AF5AF7F8A8921D7565 /* AccountView.swift in Sources */,
+				025EF8D881A17F36E512500D /* AuthenticationView.swift in Sources */,
+				4A0B60F1CF09B16174E2EC3C /* CardEditorView.swift in Sources */,
+				9E25B20C6C56B990E983CF15 /* CardsView.swift in Sources */,
+				0BDBB5FBADEA57890EDE134E /* ClubCard.swift in Sources */,
+				7CD0F55E52226E7F8024E48A /* DeckTransition.swift in Sources */,
+				21D59F40A46F647DA16A3DDF /* OpeningTransition.swift in Sources */,
+				EAE3FFDFEF62E4B0FC7889F5 /* DecksView.swift in Sources */,
+				92AC188E4652EB008D308390 /* DictionaryView.swift in Sources */,
+				771F137B5E32E2923C6EB0E6 /* HomeView.swift in Sources */,
+				BE72DC7351AB8B1147D04DA9 /* MotionViews.swift in Sources */,
+				68E0F2E6D2C9947FEFFF694B /* PasswordTicket.swift in Sources */,
+				A4DD1CB79509700506F0E41D /* PracticeView.swift in Sources */,
+				DEEA9FC48CC52B631D1B0581 /* RegistrationLetter.swift in Sources */,
+				188C3BD896AA44C12107D413 /* SharedViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E109FEB96522FB11FF558775 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				576E7A83A2C9222E47D851BC /* APIClient.swift in Sources */,
+				ED2B8BFB3E9CCDAA9B28B97C /* AccountManager.swift in Sources */,
+				BBA5FB740F48DCC4F680E286 /* AccountStorage.swift in Sources */,
+				E7430ADDE3FF32958604853B /* CardEditor.swift in Sources */,
+				EA9658F3502A06AAA9CD8138 /* HTTPTransport.swift in Sources */,
+				1F735A6BCBA0501B14916ED4 /* LibraryCache.swift in Sources */,
+				6DD1A18303D74E315DD0D28F /* LibraryManager.swift in Sources */,
+				86C5572BE508AD2DA8797647 /* PracticeManager.swift in Sources */,
+				363CE6A1657CA9899FAD43A7 /* SearchManager.swift in Sources */,
+				09F54F641AD73EE1023D5414 /* Account.swift in Sources */,
+				169FA6D91612ADB5198AB6A7 /* Library.swift in Sources */,
+				678DB601D3EF070551C34531 /* Practice.swift in Sources */,
+				B2D6288C61ED17108FDFDBD4 /* SloukaApp.swift in Sources */,
+				4E1B1788E02B283FCB7EC2C3 /* AccountView.swift in Sources */,
+				0DE416D15071214A0FDE0FA8 /* AuthenticationView.swift in Sources */,
+				A8AF4CEBAA762B4EED5C2819 /* CardEditorView.swift in Sources */,
+				0F890A1919D00BBFC07949FE /* CardsView.swift in Sources */,
+				7C11C4EC86FECEF91720A0A5 /* ClubCard.swift in Sources */,
+				33A1953FAB45F1EF93D003AD /* DeckTransition.swift in Sources */,
+				9C1455A3223D576CF11822F4 /* OpeningTransition.swift in Sources */,
+				529AD9E2AEBFA025810C92CD /* DecksView.swift in Sources */,
+				91A13C6C8DA05D2A491B2B83 /* DictionaryView.swift in Sources */,
+				6ED3DC26024C475A1C2C43FA /* HomeView.swift in Sources */,
+				F50E917FED8450AF56055E05 /* MotionViews.swift in Sources */,
+				E82BD32787CF3B09E4F540A5 /* PasswordTicket.swift in Sources */,
+				417AEE54D7790E5F96872C9D /* PracticeView.swift in Sources */,
+				B10A0262F0D8CF0EDDD63521 /* RegistrationLetter.swift in Sources */,
+				D0874ECF859DC1E50D4501B9 /* SharedViews.swift in Sources */,
+				06FB7C6D47A0E060FA4672E6 /* SloukaQAApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0D6B2AFF9DAB86EC81C34F07 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9JD7YP4622;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Slouka uses device tilt to animate the background.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slouka.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		153E69208EEE3311A7DFFA5F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9JD7YP4622;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SloukaQA/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SloukaQA;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Slouka uses device tilt to animate the background.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slouka.app.qa;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) SLOUKA_QA";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1B3F12975CE7176344C1AA55 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		3C119B82796D797DC8B50C8A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9JD7YP4622;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SloukaQA/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SloukaQA;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Slouka uses device tilt to animate the background.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slouka.app.qa;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) SLOUKA_QA";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		45AEC35281DCBD68A741FCC2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slouka.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "";
+			};
+			name = Debug;
+		};
+		63F28172115837BDCB8DF51D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6A575BDD57A1808FA0D88C8B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slouka.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "";
+			};
+			name = Release;
+		};
+		88EEED281F6F0957257A93A5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9JD7YP4622;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Slouka uses device tilt to animate the background.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.slouka.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		805ECB7B745BC33BBBC8CEE3 /* Build configuration list for PBXProject "Slouka" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				63F28172115837BDCB8DF51D /* Debug */,
+				1B3F12975CE7176344C1AA55 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B8F01D83882633263C36470D /* Build configuration list for PBXNativeTarget "SloukaQA" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3C119B82796D797DC8B50C8A /* Release */,
+				153E69208EEE3311A7DFFA5F /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00D719C6272C81BA00B8DB9 /* Build configuration list for PBXNativeTarget "SloukaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6A575BDD57A1808FA0D88C8B /* Release */,
+				45AEC35281DCBD68A741FCC2 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D841F437623A9D9C9E48236D /* Build configuration list for PBXNativeTarget "Slouka" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0D6B2AFF9DAB86EC81C34F07 /* Release */,
+				88EEED281F6F0957257A93A5 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 214600A0F093AB8DAD5406C4 /* Project object */;
+}
