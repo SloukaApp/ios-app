@@ -44,7 +44,7 @@ final class PracticeManager {
         guard var value = progress, let cardId = card.cardId else { throw URLError(.cannotParseResponse) }
         let id = value.session.id
         if let pending = value.pending[card.id] {
-            guard pending.grade == grade else { throw Message("Retry the saved rating.") }
+            guard pending.grade == grade else { throw Message("Адпраўце захаваную ацэнку яшчэ раз.") }
             try await refresh(id)
             guard let current = progress else { throw CancellationError() }
             guard current.pending[card.id] != nil else { return }

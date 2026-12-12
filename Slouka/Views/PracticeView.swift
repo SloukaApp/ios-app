@@ -23,26 +23,26 @@ struct PracticeHomeView: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
                     FlameView(mode: flame, transitions: flameTransitions, reduceMotion: reduceMotion)
-                    Text("0 day streak").font(.subheadline.weight(.medium))
+                    Text("0 дзён запар").font(.subheadline.weight(.medium))
                 }
                 VStack(alignment: .leading, spacing: 16) {
-                    Label("Practice", systemImage: "rectangle.stack").font(.title2.bold())
+                    Label("Практыка", systemImage: "rectangle.stack").font(.title2.bold())
                     if let deck {
-                        Picker("Deck", selection: Binding(get: { deck.id }, set: { selection = $0 })) {
+                        Picker("Калода", selection: Binding(get: { deck.id }, set: { selection = $0 })) {
                             ForEach(library.decks) { Text($0.name).tag($0.id) }
                         }.pickerStyle(.menu).padding(.horizontal, -8)
                         let counts = deck.cardCounts ?? CardCounts()
-                        Text("\(counts.due) due · \(counts.new) new").font(.subheadline).foregroundStyle(.secondary)
-                        Picker("Direction", selection: $mode) {
+                        Text("На паўтарэнне: \(counts.due) · Новых: \(counts.new)").font(.subheadline).foregroundStyle(.secondary)
+                        Picker("Напрамак", selection: $mode) {
                             ForEach(PracticeMode.allCases, id: \.self) { Text($0.title).tag($0) }
                         }.pickerStyle(.segmented)
                         Button {
                             run = PracticeManager(library: library, deck: deck.id, mode: mode)
                         } label: {
-                            Text(active ? "Continue practice" : "Start practice").frame(maxWidth: .infinity)
+                            Text(active ? "Працягнуць практыку" : "Пачаць практыку").frame(maxWidth: .infinity)
                         }.primaryActionStyle().controlSize(.large)
                             .opensScreen("practice", in: opening.match)
-                    } else { Text("Create a deck to start practicing.").foregroundStyle(.secondary) }
+                    } else { Text("Стварыце калоду, каб пачаць практыку.").foregroundStyle(.secondary) }
                 }
                 .padding(22).frame(maxWidth: .infinity, alignment: .leading)
                 .background(rowColor.map(AnyShapeStyle.init) ?? AnyShapeStyle(.regularMaterial), in: RoundedRectangle(cornerRadius: 22))
@@ -75,7 +75,7 @@ struct PracticeHomeView: View {
         do {
             try manager.restore()
             active = manager.progress.map { $0.session.finishedAt == nil || !$0.pending.isEmpty } ?? false
-        } catch { state.error = error.localizedDescription }
+        } catch { state.error = error.userMessage }
     }
 }
 
@@ -101,7 +101,7 @@ private struct PracticeRunView: View {
                     if let card, let content = card.content {
                         let forward = manager.mode == .forward
                         let meanings = content.definitions.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
-                        let definitions = meanings.nonblank ?? "No meaning available"
+                        let definitions = meanings.nonblank ?? "Няма тлумачэння"
                         Text("\((session?.cards.firstIndex { $0.id == card.id } ?? 0) + 1) / \(session?.cards.count ?? 0)")
                             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                         FlipCard(front: forward ? content.word : definitions, back: forward ? definitions : content.word,
@@ -110,17 +110,17 @@ private struct PracticeRunView: View {
                             .transition(reduceMotion ? .opacity : .offset(x: 36).combined(with: .opacity))
                         let grade = card.grade ?? manager.progress?.pending[card.id]?.grade
                         if let grade {
-                            Text("Rating: \(grade.title)").font(.subheadline)
-                            if !revealed { Button("Show answer") { revealed = true }.secondaryActionStyle() }
+                            Text("Ацэнка: \(grade.title)").font(.subheadline)
+                            if !revealed { Button("Паказаць адказ") { revealed = true }.secondaryActionStyle() }
                             if card.grade != nil {
-                                Button("Next") { withAnimation(.easeOut(duration: reduceMotion ? 0.14 : 0.3)) { advance() } }.primaryActionStyle().disabled(state.busy)
+                                Button("Далей") { withAnimation(.easeOut(duration: reduceMotion ? 0.14 : 0.3)) { advance() } }.primaryActionStyle().disabled(state.busy)
                             } else {
-                                Text("Your rating is waiting to sync.").font(.caption)
-                                Button("Retry rating") { rate(card, grade) }.disabled(state.busy)
+                                Text("Ацэнка захавана на прыладзе. Чакаем пацвярджэння ад сервера.").font(.caption)
+                                Button("Адправіць ацэнку яшчэ раз") { rate(card, grade) }.disabled(state.busy)
                             }
                         } else {
                             VStack(spacing: 0) {
-                                Text("How well did you remember?").font(.headline)
+                                Text("Як добра вы ведаеце гэтае слова?").font(.headline)
                                     .frame(maxWidth: .infinity).padding()
                                     .accessibilityHeading(.h2)
                                 ForEach(Grade.allCases, id: \.self) { grade in
@@ -137,28 +137,30 @@ private struct PracticeRunView: View {
                         }
                     } else if loaded, let session {
                         Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(Color.accentColor)
-                        Text(session.finishedAt == nil ? "No available cards" : "Practice complete").font(.title2.bold())
-                        Text("You remembered \(session.successful) of \(session.answered) cards.")
-                        Button("Back to Home") { dismiss() }.primaryActionStyle()
+                        Text(session.finishedAt == nil ? "Няма картак для практыкі" : "Практыка скончана").font(.title2.bold())
+                        Text("Паспяховых адказаў: \(session.successful) з \(session.answered).")
+                        Button("На галоўную") { dismiss() }.primaryActionStyle()
                     } else if loaded {
-                        ContentUnavailableView("No cards are due", systemImage: "checkmark.circle")
-                        Button("Back to Home") { dismiss() }
+                        ContentUnavailableView("Няма картак для практыкі", systemImage: "checkmark.circle",
+                                               description: Text("Дадайце новыя карткі або абярыце іншую калоду."))
+                        Button("На галоўную") { dismiss() }
                     }
                     ActionFeedback(state: state)
-                    if state.error != nil && currentId == nil { Button("Try again") { Task { await open() } } }
+                    if state.error != nil && currentId == nil { Button("Паспрабаваць яшчэ раз") { Task { await open() } } }
                 }.frame(maxWidth: 520).padding().frame(maxWidth: .infinity)
             }
-            .navigationTitle("Practice")
+            .navigationTitle("Практыка")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.disabled(state.busy) }
+                ToolbarItem(placement: .cancellationAction) { Button("Закрыць") { dismiss() }.disabled(state.busy) }
                 ToolbarItem(placement: .primaryAction) {
                     if let session, session.finishedAt == nil {
-                        Button("Finish") { finishing = true }.disabled(state.busy || manager.progress?.pending.isEmpty == false)
+                        Button("Скончыць практыку") { finishing = true }.disabled(state.busy || manager.progress?.pending.isEmpty == false)
                     }
                 }
             }
-            .confirmationDialog("Finish this practice session?", isPresented: $finishing, titleVisibility: .visible) {
-                Button("Finish session") {
+            .confirmationDialog("Скончыць практыку?", isPresented: $finishing, titleVisibility: .visible) {
+                Button("Скасаваць", role: .cancel) {}
+                Button("Скончыць практыку") {
                     Task {
                         await state.perform {
                             try await manager.finish()

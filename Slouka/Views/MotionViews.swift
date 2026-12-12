@@ -161,11 +161,11 @@ struct FlipCard: View {
 
     var body: some View {
         ZStack {
-            face("Recall", text: front)
+            face("Згадайце адказ", text: front)
                 .modifier(CardFace(angle: reduceMotion ? 0 : (revealed ? -180 : 0)))
                 .opacity(reduceMotion && revealed ? 0 : 1)
                 .accessibilityHidden(revealed)
-            face("Answer", text: back)
+            face("Адказ", text: back)
                 .modifier(CardFace(angle: reduceMotion ? 0 : (revealed ? 0 : 180)))
                 .opacity(reduceMotion && !revealed ? 0 : 1)
                 .accessibilityHidden(!revealed)

@@ -8,7 +8,7 @@ struct PasswordTicket<Fields: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
-                Label(torn ? "Password changed" : "Change password", systemImage: torn ? "checkmark.seal.fill" : "key.fill")
+                Label(torn ? "Пароль зменены" : "Змяніць пароль", systemImage: torn ? "checkmark.seal.fill" : "key.fill")
                     .font(.headline)
                 fields()
             }
@@ -24,7 +24,7 @@ struct PasswordTicket<Fields: View>: View {
             }
             .frame(height: 1)
             .accessibilityHidden(true)
-            Text("Slouka Club").font(.system(.callout, design: .serif))
+            Text("Клуб Sloŭka").font(.system(.callout, design: .serif))
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.accentColor.opacity(0.09))
                 .rotationEffect(.degrees(torn && !reduceMotion ? 7 : 0), anchor: .topTrailing)
@@ -43,7 +43,7 @@ struct PasswordReceipt: View {
     var body: some View {
         VStack(spacing: 12) {
             PasswordTicket(torn: torn) { EmptyView() }
-            Button("Log in", action: finish)
+            Button("Увайсці", action: finish)
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
