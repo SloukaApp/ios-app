@@ -7,12 +7,41 @@ struct HTTPFailure: LocalizedError {
     let bearerChallenge: Bool
 
     var errorDescription: String? {
-        if let detail { return detail }
+        switch detail {
+        case "Invalid credentials": return "Няслушны адрас электроннай пошты або пароль."
+        case "Invalid password": return "Пароль мусіць змяшчаць не менш за 8 знакаў."
+        case "Email already registered": return "Гэты адрас пошты ўжо зарэгістраваны."
+        case "Account unavailable": return "Уліковы запіс недаступны."
+        case "Invalid or missing access token", "Invalid refresh token": return "Увайдзіце яшчэ раз."
+        case "Invalid email confirmation", "Invalid password reset code":
+            return "Няслушны або пратэрмінаваны код. Увядзіце код з апошняга ліста ці запытайце новы."
+        case "Password reset temporarily unavailable": return "Скід пароля часова недаступны."
+        case "Email confirmation required": return "Пацвердзіце адрас электроннай пошты."
+        case "Active device limit reached": return "Зашмат актыўных прылад. Выйдзіце з уліковага запісу на адной з іх."
+        case "Device not found": return "Прылада не знойдзена."
+        case "Confirmation cannot be resent yet or email is already confirmed":
+            return "Магчыма, адрас ужо пацверджаны. Паспрабуйце ўвайсці або запытайце новы код пазней."
+        case "Confirmation saved but email could not be queued; request a new confirmation after the cooldown":
+            return "Не атрымалася адправіць ліст. Запытайце новы код крыху пазней."
+        case "Authorization conflict; retry the operation": return "Памылка аўтарызацыі. Паспрабуйце яшчэ раз."
+        case "Dictionary service unavailable", "Invalid dictionary response", "Search cache unavailable":
+            return "Не атрымалася выканаць пошук. Паспрабуйце пазней."
+        case "Session or card not found": return "Не атрымалася знайсці сеанс практыкі або картку."
+        case "Conflicting review": return "Не атрымалася захаваць ацэнку. Магчыма, вы ўжо ацанілі гэтую картку."
+        case "Deck not found": return "Калода не знойдзена."
+        case "A deck with this name already exists": return "Калода з такой назвай ужо ёсць. Абярыце іншую назву."
+        case "Invalid deck name": return "Праверце назву калоды. У ёй мусіць быць ад 1 да 100 знакаў."
+        case "Card content not found": return "Змесціва карткі не знойдзена."
+        case "A card with this word already exists": return "Гэтае слова ўжо ёсць у абранай калодзе."
+        case "Invalid card content": return "Праверце змесціва карткі."
+        default: break
+        }
         switch status {
-        case 401: return "Check your credentials and try again."
-        case 404: return "This item is no longer available."
-        case 429: return "Too many attempts. Please try again later."
-        default: return "The server could not complete this request (HTTP \(status))."
+        case 401: return "Праверце звесткі для ўваходу і паспрабуйце яшчэ раз."
+        case 404: return "Гэты элемент больш недаступны."
+        case 422: return "Праверце ўведзеныя звесткі."
+        case 429: return "Зашмат спроб. Паспрабуйце пазней."
+        default: return "Сервер не змог выканаць запыт (HTTP \(status))."
         }
     }
 }

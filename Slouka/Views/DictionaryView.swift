@@ -12,7 +12,7 @@ struct DictionaryView: View {
     var body: some View {
         LibraryList {
             if input.trimmed.isEmpty {
-                ContentUnavailableView("Search words", systemImage: "book", description: Text("Look up a Belarusian word to add it to a deck."))
+                ContentUnavailableView("Пошук слоў", systemImage: "book", description: Text("Увядзіце беларускае слова, каб знайсці яго тлумачэнне і дадаць у калоду."))
             }
             ForEach(search.items) { article in
                 ArticleRow(article: article, opening: opening.match) {
@@ -21,14 +21,14 @@ struct DictionaryView: View {
                 }
             }
             if let message = search.message { Text(message).foregroundStyle(.secondary) }
-            if search.busy { ProgressView().accessibilityLabel("Searching") }
+            if search.busy { ProgressView().accessibilityLabel("Пошук") }
             else if search.nextPage != nil {
-                Button(search.failed ? "Retry" : "Load more") { search.load(library) }
+                Button(search.failed ? "Паўтарыць" : "Загрузіць яшчэ") { search.load(library) }
             } else if search.items.isEmpty && !input.trimmed.isEmpty && search.message == nil {
-                Text("No words found").foregroundStyle(.secondary)
+                Text("Па запыце «\(input.trimmed)» нічога не знойдзена. Праверце напісанне або ўвядзіце іншае слова.").foregroundStyle(.secondary)
             }
         }
-        .searchable(text: $input, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search words")
+        .searchable(text: $input, placement: .navigationBarDrawer(displayMode: .always), prompt: "Пошук слоў")
         .onChange(of: input) { _, value in search.search(value, submit: false, library: library) }
         .onSubmit(of: .search) { search.search(input, submit: true, library: library) }
         .adaptiveSheet(item: $editor) { CardEditorView(editor: $0, library: library).openedFrom(articleSource, in: opening.match) }
@@ -54,7 +54,7 @@ private struct ArticleRow: View {
             HStack {
                 Text(article.title).font(.system(.title2, design: .serif, weight: .semibold))
                 Spacer()
-                Button("Add word", systemImage: "plus.circle", action: add).labelStyle(.iconOnly).buttonStyle(.borderless)
+                Button("Дадаць у калоду", systemImage: "plus.circle", action: add).labelStyle(.iconOnly).buttonStyle(.borderless)
                     .opensScreen(article.id, in: opening)
             }
             if let grammar = article.displayGrammar { Text(grammar).font(.subheadline).italic() }
@@ -66,7 +66,7 @@ private struct ArticleRow: View {
                 }
             }
             if definitions.count > 2 {
-                Button(expanded ? "Show less" : "Show \(definitions.count - 2) more") {
+                Button(expanded ? "Згарнуць" : "Паказаць яшчэ \(definitions.count - 2)") {
                     withAnimation(.easeInOut(duration: reduceMotion ? 0.12 : 0.28)) { expanded.toggle() }
                 }.buttonStyle(.borderless)
             }

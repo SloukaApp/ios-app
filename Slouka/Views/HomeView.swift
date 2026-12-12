@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    private enum Tab: String, CaseIterable { case home = "Home", decks = "Decks", cards = "Cards", dictionary = "Dictionary" }
+    private enum Tab: String, CaseIterable { case home = "Галоўная", decks = "Мае калоды", cards = "Карткі", dictionary = "Слоўнік" }
     private var opening = OpeningTransition()
     @State private var library: LibraryManager
     @State private var tab = Tab.home
@@ -76,7 +76,7 @@ struct HomeView: View {
                             Color.black.opacity(0.13).ignoresSafeArea().contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).keyboardShortcut(.cancelAction)
-                        .accessibilityLabel("Close profile menu")
+                        .accessibilityLabel("Закрыць меню профілю")
                         .transition(.opacity)
                         AccountMenu(account: library.account, manager: AccountManager(api: library.api)) { destination in
                             accountDestination = destination
@@ -99,8 +99,8 @@ struct HomeView: View {
         .adaptiveSheet(isPresented: $searching) {
             NavigationStack {
                 DictionaryView(library: library, initialDeck: tab == .cards ? selectedDeck : "")
-                    .navigationTitle("Dictionary")
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { searching = false } } }
+                    .navigationTitle("Слоўнік")
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Гатова") { searching = false } } }
             }
             .openedFrom("search." + tab.rawValue, in: opening.match)
         }
@@ -109,7 +109,7 @@ struct HomeView: View {
         }) {
             NavigationStack {
                 accountDestination?.screen(account: library.account, manager: AccountManager(api: library.api))
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingAccount = false } } }
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Гатова") { showingAccount = false } } }
             }
             .openedFrom("account." + tab.rawValue, in: opening.match)
         }
@@ -138,7 +138,7 @@ struct HomeView: View {
                     HStack {
                         Text(error).font(.footnote)
                         Spacer()
-                        Button("Retry") { Task { await state.perform { try await library.refreshDecks() } } }
+                        Button("Паўтарыць") { Task { await state.perform { try await library.refreshDecks() } } }
                     }.padding().background(.thinMaterial)
                 }
                 content()
@@ -157,13 +157,13 @@ struct HomeView: View {
                             Button { searching = true } label: {
                                 Image(systemName: "magnifyingglass").frame(minWidth: 44, minHeight: 44)
                             }
-                            .accessibilityLabel("Search words")
+                            .accessibilityLabel("Пошук слоў")
                             .opensScreen("search." + page.rawValue, in: opening.match)
                         }
                         Button { toggleMenu(page) } label: {
                             Image(systemName: "person.crop.circle").frame(minWidth: 44, minHeight: 44)
                         }
-                        .accessibilityLabel("Account")
+                        .accessibilityLabel("Уліковы запіс")
                     }
                     .buttonStyle(.plain)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in

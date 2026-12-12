@@ -29,7 +29,7 @@ struct ClubCard<Fields: View>: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(registration ? "Form" : "Club card")
+            Text(registration ? "Анкета" : "Клубная картка")
                 .font(.subheadline.bold()).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: registration ? .center : .leading)
             fields()
@@ -50,7 +50,7 @@ struct ClubCard<Fields: View>: View {
         }
         .overlay {
             if shine > 0 {
-                Label("Slouka Club", systemImage: "person.crop.circle.fill")
+                Label("Клуб Sloŭka", systemImage: "person.crop.circle.fill")
                     .font(.title2.bold()).foregroundStyle(.indigo).opacity(shine)
                     .transition(.opacity)
             }

@@ -20,7 +20,7 @@ struct DecksView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(deck.name).font(.headline)
                             let counts = deck.cardCounts ?? CardCounts()
-                            Text("\(counts.total) cards · \(counts.due) due").font(.subheadline).foregroundStyle(.secondary)
+                            Text("Картак: \(counts.total) · На паўтарэнне: \(counts.due)").font(.subheadline).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
@@ -36,41 +36,41 @@ struct DecksView: View {
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: library.decks.map(\.id))
         .overlay {
             if library.decks.isEmpty && state.error == nil {
-                ContentUnavailableView("No decks yet", systemImage: "rectangle.stack", description: Text("Create a deck to start collecting words."))
+                ContentUnavailableView("Пакуль няма калод", systemImage: "rectangle.stack", description: Text("Стварыце калоду, каб збіраць словы."))
                     .allowsHitTesting(false)
             }
         }
         .refreshable { await state.perform { try await library.refreshDecks() } }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("New deck", systemImage: "plus") { editor(nil) }
+                Button("Новая калода", systemImage: "plus") { editor(nil) }
                     .opensScreen("new", in: opening.match)
             }
         }
         .adaptiveSheet(isPresented: $editing) {
             NavigationStack {
                 Form {
-                    TextField("Deck name", text: $name)
+                    TextField("Назва калоды", text: $name)
                     ActionFeedback(state: state)
                 }
-                .navigationTitle(edit == nil ? "New deck" : "Edit deck")
+                .navigationTitle(edit == nil ? "Новая калода" : "Змяніць назву калоды")
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editing = false } }
-                    ToolbarItem(placement: .confirmationAction) { Button("Save") { Task { await save() } } }
+                    ToolbarItem(placement: .cancellationAction) { Button("Скасаваць") { editing = false } }
+                    ToolbarItem(placement: .confirmationAction) { Button("Захаваць") { Task { await save() } } }
                 }
                 .disabled(state.busy)
             }.openedFrom(edit.map { "deck." + $0.id } ?? "new", in: opening.match)
                 .presentationDetents([.medium, .large]).interactiveDismissDisabled(state.busy)
         }
-        .alert("Delete deck?", isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), presenting: deletion) { deck in
-            Button("Delete", role: .destructive) { Task { await state.perform { try await library.deleteDeck(deck) } } }
-            Button("Cancel", role: .cancel) {}
-        } message: { deck in Text("“\(deck.name)” and all its cards will be permanently deleted.") }
+        .alert("Выдаліць калоду?", isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), presenting: deletion) { deck in
+            Button("Выдаліць", role: .destructive) { Task { await state.perform { try await library.deleteDeck(deck) } } }
+            Button("Скасаваць", role: .cancel) {}
+        } message: { deck in Text("Калода «\(deck.name)» і ўсе яе карткі будуць выдалены назаўсёды.") }
     }
 
     @ViewBuilder private func actions(_ deck: Deck) -> some View {
-        Button("Delete", systemImage: "trash", role: .destructive) { deletion = deck }
-        Button("Rename", systemImage: "pencil") { editor(deck) }
+        Button("Выдаліць", systemImage: "trash", role: .destructive) { deletion = deck }
+        Button("Змяніць назву", systemImage: "pencil") { editor(deck) }
     }
 
     private func editor(_ deck: Deck?) {
@@ -83,7 +83,7 @@ struct DecksView: View {
     private func save() async {
         await state.perform {
             guard name.trimmed.nonblank != nil, name.trimmed.unicodeScalars.count <= 100, !name.contains("\0") else {
-                throw Message("Enter a deck name with 1 to 100 characters.")
+                throw Message("Назва калоды мусіць змяшчаць ад 1 да 100 знакаў.")
             }
             try await library.saveDeck(name, existing: edit)
             editing = false

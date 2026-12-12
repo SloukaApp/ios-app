@@ -9,13 +9,13 @@ struct CardsTab: View {
     var body: some View {
         if let deck {
             VStack(spacing: 0) {
-                Picker("Deck", selection: Binding(get: { deck.id }, set: { selected = $0 })) {
+                Picker("Калода", selection: Binding(get: { deck.id }, set: { selected = $0 })) {
                     ForEach(library.decks) { Text($0.name).tag($0.id) }
                 }.pickerStyle(.menu).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal)
                 CardsView(library: library, deck: deck, origin: origin).id(deck.id)
             }
         } else {
-            ContentUnavailableView("No decks yet", systemImage: "rectangle.stack", description: Text("Create a deck in the Decks tab."))
+            ContentUnavailableView("Пакуль няма калод", systemImage: "rectangle.stack", description: Text("Стварыце калоду на ўкладцы «Мае калоды»."))
         }
     }
 }
@@ -53,9 +53,9 @@ private struct CardsView: View {
                 .swipeActions { actions(card) }
                 .opensScreen("card." + card.id, in: opening.match)
             }
-            if cards.isEmpty && !state.busy && state.error == nil { Text("No cards in this deck yet.").foregroundStyle(.secondary) }
+            if cards.isEmpty && !state.busy && state.error == nil { Text("У калодзе пакуль няма картак. Націсніце «+», каб дадаць першую.").foregroundStyle(.secondary) }
             ActionFeedback(state: state)
-            if state.error != nil { Button("Try again") { Task { await load() } } }
+            if state.error != nil { Button("Паспрабаваць яшчэ раз") { Task { await load() } } }
         }
         .task(id: FlightRequest(origin: origin?.id, ready: !cards.isEmpty, reduced: reduceMotion)) {
             flightStart = nil
@@ -70,7 +70,7 @@ private struct CardsView: View {
         .task { await load() }.refreshable { await load() }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Add card", systemImage: "plus") {
+                Button("Дадаць картку", systemImage: "plus") {
                     editorSource = "new"
                     editor = CardEditor(deck: deck.id)
                 }
@@ -82,15 +82,15 @@ private struct CardsView: View {
                 .openedFrom(editorSource, in: opening.match)
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: cards.map(\.id))
-        .alert("Delete card?", isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), presenting: deletion) { card in
-            Button("Delete", role: .destructive) { Task { await state.perform { try await library.deleteCard(card, deck: deck.id) } } }
-            Button("Cancel", role: .cancel) {}
-        } message: { card in Text("“\(card.word)” will be removed from this deck.") }
+        .alert("Выдаліць картку?", isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }), presenting: deletion) { card in
+            Button("Выдаліць", role: .destructive) { Task { await state.perform { try await library.deleteCard(card, deck: deck.id) } } }
+            Button("Скасаваць", role: .cancel) {}
+        } message: { card in Text("Картка «\(card.word)» будзе выдалена з гэтай калоды.") }
     }
 
     @ViewBuilder private func actions(_ card: Card) -> some View {
-        Button("Delete", systemImage: "trash", role: .destructive) { deletion = card }
-        Button("Edit", systemImage: "pencil") {
+        Button("Выдаліць", systemImage: "trash", role: .destructive) { deletion = card }
+        Button("Змяніць", systemImage: "pencil") {
             Task {
                 await state.perform {
                     let stored = try library.cachedCard(card.id, deck: deck.id)
@@ -135,9 +135,9 @@ private struct CardDetailView: View {
                 HStack {
                     Text(summary.word).font(.system(.headline, design: .serif))
                     Spacer()
-                    if summary.isNew { Text("New").font(.caption).foregroundStyle(.secondary) }
+                    if summary.isNew { Text("Новая").font(.caption).foregroundStyle(.secondary) }
                     ZStack {
-                        if loading && expanded { ProgressView().controlSize(.small).accessibilityLabel("Loading") }
+                        if loading && expanded { ProgressView().controlSize(.small).accessibilityLabel("Загрузка") }
                         else {
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
                                 .rotationEffect(.degrees(expanded ? 90 : 0)).foregroundStyle(.secondary)
@@ -147,7 +147,7 @@ private struct CardDetailView: View {
                 .frame(minHeight: 36).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+            .accessibilityValue(expanded ? "Разгорнута" : "Згорнута")
             .modifier(arrival)
             RibbonLayout(progress: visible ? 1 : 0) {
                 details.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
@@ -170,20 +170,20 @@ private struct CardDetailView: View {
             if let detail {
                 ForEach(Array((detail.meanings ?? []).enumerated()), id: \.element.id) { i, meaning in
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Meaning \(i + 1)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text("Значэнне \(i + 1)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         Text(meaning.definition)
                         ForEach(meaning.examples) { Text($0.text).italic().font(.callout) }
                         if let dictionary = meaning.dictionaryName { Text(dictionary).font(.caption).foregroundStyle(.secondary) }
                     }
                 }
-                if let note = detail.note?.nonblank { LabeledContent("Private note", value: note).font(.callout) }
-                Button("Edit card", systemImage: "pencil") { editor = CardEditor(deck: deck.id, card: detail) }
+                if let note = detail.note?.nonblank { LabeledContent("Асабістая нататка", value: note).font(.callout) }
+                Button("Змяніць картку", systemImage: "pencil") { editor = CardEditor(deck: deck.id, card: detail) }
                     .buttonStyle(.borderless)
                     .opensScreen("edit", in: opening.match)
             }
             if let error {
                 Text(error).font(.footnote).foregroundStyle(.secondary)
-                Button("Retry") { revision += 1 }.buttonStyle(.borderless)
+                Button("Паўтарыць") { revision += 1 }.buttonStyle(.borderless)
             }
         }
     }
@@ -198,7 +198,7 @@ private struct CardDetailView: View {
             try Task.checkCancellation()
             detail = card
         } catch {
-            if !Task.isCancelled { self.error = error.localizedDescription }
+            if !Task.isCancelled { self.error = error.userMessage }
         }
     }
 }

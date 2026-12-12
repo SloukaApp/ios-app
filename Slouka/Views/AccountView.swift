@@ -23,11 +23,11 @@ struct AccountMenu: View {
             Label(account.email, systemImage: "person.crop.circle.fill")
                 .font(.subheadline.weight(.semibold)).padding(.vertical, 6)
             Divider()
-            menuButton("Manage account", symbol: "person.crop.circle", target: .account)
-            menuButton("App settings", symbol: "gearshape", target: .settings)
+            menuButton("Кіраванне ўліковым запісам", symbol: "person.crop.circle", target: .account)
+            menuButton("Налады", symbol: "gearshape", target: .settings)
             Divider()
             Button(role: .destructive) { signOut = true } label: {
-                Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+                Label("Выйсці", systemImage: "rectangle.portrait.and.arrow.right")
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
             if state.busy || state.error != nil { ActionFeedback(state: state) }
@@ -35,8 +35,9 @@ struct AccountMenu: View {
         .buttonStyle(.borderless).padding(12).frame(idealWidth: 280, maxWidth: 320)
         .fixedSize(horizontal: false, vertical: true)
         .disabled(state.busy)
-        .confirmationDialog("Sign out on this device?", isPresented: $signOut, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive) { Task { await state.perform { try await manager.logout(account, everywhere: false) } } }
+        .confirmationDialog("Выйсці на гэтай прыладзе?", isPresented: $signOut, titleVisibility: .visible) {
+            Button("Скасаваць", role: .cancel) {}
+            Button("Выйсці", role: .destructive) { Task { await state.perform { try await manager.logout(account, everywhere: false) } } }
         }
     }
 
@@ -56,23 +57,23 @@ private struct AccountView: View {
 
     var body: some View {
         Form {
-            Section("Slouka account") { Label(account.email, systemImage: "person.crop.circle.fill") }
-            Section("Security") {
+            Section("Уліковы запіс Sloŭka") { Label(account.email, systemImage: "person.crop.circle.fill") }
+            Section("Бяспека") {
                 NavigationLink {
                     ChangePasswordView(account: account, manager: manager).openedFrom("password", in: opening.match)
                 } label: {
-                    Text("Change password").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    Text("Змяніць пароль").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .opensScreen("password", in: opening.match)
                 }
                 NavigationLink {
                     DevicesView(account: account, manager: manager).openedFrom("sessions", in: opening.match)
                 } label: {
-                    Text("Sessions").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    Text("Сеансы").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .opensScreen("sessions", in: opening.match)
                 }
             }
         }
-        .navigationTitle("Account")
+        .navigationTitle("Уліковы запіс")
     }
 }
 
@@ -89,25 +90,29 @@ private struct ChangePasswordView: View {
             Section {
                 PasswordTicket {
                     AccountFieldGroup {
-                        PasswordField(title: "Current password", value: $current).frame(minHeight: 48)
+                        PasswordField(title: "Бягучы пароль", value: $current).frame(minHeight: 48)
                         Divider()
-                        PasswordField(title: "New password", value: $password, newPassword: true).frame(minHeight: 48)
+                        PasswordField(title: "Новы пароль", value: $password, newPassword: true).frame(minHeight: 48)
                         Divider()
-                        PasswordField(title: "Repeat new password", value: $repeatPassword, newPassword: true).frame(minHeight: 48)
+                        PasswordField(title: "Паўтарыце новы пароль", value: $repeatPassword, newPassword: true).frame(minHeight: 48)
                     }
                 }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-            } footer: { Text("You’ll need to log in again on all your devices.") }
-            Button("Change password") {
+            } footer: { Text("Пасля змены пароля ўвайдзіце зноў на ўсіх прыладах.") }
+            Button("Змяніць пароль") {
                 Task {
                     await state.perform {
-                        guard current.nonblank != nil else { throw Message("Enter your current password.") }
+                        guard current.nonblank != nil else { throw Message("Увядзіце бягучы пароль.") }
                         try PasswordRules.newPassword(password, confirmation: repeatPassword)
-                        try await manager.changePassword(current, new: password, account: account)
+                        do {
+                            try await manager.changePassword(current, new: password, account: account)
+                        } catch let failure as HTTPFailure where failure.detail == "Invalid credentials" {
+                            throw Message("Няслушны бягучы пароль.")
+                        }
                     }
                 }
             }
             ActionFeedback(state: state)
-        }.disabled(state.busy).navigationTitle("Change password")
+        }.disabled(state.busy).navigationTitle("Змяніць пароль")
     }
 }
 
@@ -124,27 +129,27 @@ private struct DevicesView: View {
             ForEach(devices) { device in
                 let current = device.id == account.tokens.deviceId
                 VStack(alignment: .leading, spacing: 4) {
-                    Label(current ? "This device" : "Device \(device.id.prefix(8))",
+                    Label(current ? "Гэтая прылада" : "Прылада \(device.id.prefix(8))",
                           systemImage: current ? "iphone.gen3" : "display")
-                    Text("Last authorized \(displayTime(device.lastAuthorizedAt))").font(.caption).foregroundStyle(.secondary)
+                    Text("Апошні ўваход — \(displayTime(device.lastAuthorizedAt))").font(.caption).foregroundStyle(.secondary)
                 }
                 .swipeActions {
-                    if !current && account.tokens.deviceId != nil { Button("End session", role: .destructive) { revoke = device } }
+                    if !current && account.tokens.deviceId != nil { Button("Скончыць сеанс", role: .destructive) { revoke = device } }
                 }
                 .contextMenu {
-                    if !current && account.tokens.deviceId != nil { Button("End session", role: .destructive) { revoke = device } }
+                    if !current && account.tokens.deviceId != nil { Button("Скончыць сеанс", role: .destructive) { revoke = device } }
                 }
             }
-            if !state.busy && state.error == nil && devices.isEmpty { Text("No active sessions.") }
-            Button("Sign out on all devices", role: .destructive) { everywhere = true }
+            if !state.busy && state.error == nil && devices.isEmpty { Text("Няма актыўных сеансаў.") }
+            Button("Выйсці на ўсіх прыладах", role: .destructive) { everywhere = true }
             ActionFeedback(state: state)
-            if state.error != nil { Button("Try again") { Task { await load() } } }
+            if state.error != nil { Button("Паспрабаваць яшчэ раз") { Task { await load() } } }
         }
         .disabled(state.busy)
         .task { await load() }.refreshable { await load() }
-        .navigationTitle("Sessions")
-        .alert("End session on this device?", isPresented: Binding(get: { revoke != nil }, set: { if !$0 { revoke = nil } }), presenting: revoke) { device in
-            Button("End session", role: .destructive) {
+        .navigationTitle("Сеансы")
+        .alert("Скончыць сеанс на гэтай прыладзе?", isPresented: Binding(get: { revoke != nil }, set: { if !$0 { revoke = nil } }), presenting: revoke) { device in
+            Button("Скончыць сеанс", role: .destructive) {
                 Task {
                     await state.perform {
                         try await manager.revoke(device, account: account)
@@ -152,10 +157,11 @@ private struct DevicesView: View {
                     }
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Скасаваць", role: .cancel) {}
         }
-        .confirmationDialog("Sign out on all devices, including this one?", isPresented: $everywhere, titleVisibility: .visible) {
-            Button("Sign out on all devices", role: .destructive) {
+        .confirmationDialog("Выйсці на ўсіх прыладах, у тым ліку на гэтай?", isPresented: $everywhere, titleVisibility: .visible) {
+            Button("Скасаваць", role: .cancel) {}
+            Button("Выйсці на ўсіх прыладах", role: .destructive) {
                 Task { await state.perform { try await manager.logout(account, everywhere: true) } }
             }
         }
@@ -166,7 +172,7 @@ private struct DevicesView: View {
     private func displayTime(_ string: String) -> String {
         let format = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
         let date = (try? format.parse(string)) ?? (try? Date.ISO8601FormatStyle().parse(string))
-        return date?.formatted(date: .abbreviated, time: .shortened) ?? string
+        return date?.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(Locale(identifier: "be_BY"))) ?? string
     }
 }
 
@@ -176,14 +182,14 @@ struct AppSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Streak flame") {
-                Picker("Flame mode", selection: $mode) {
-                    Text("Off").tag("off")
-                    Text("Static").tag("static")
-                    Text("Dynamic").tag("dynamic")
+            Section("Агеньчык серыі") {
+                Picker("Рэжым агеньчыка", selection: $mode) {
+                    Text("Выключаны").tag("off")
+                    Text("Статычны").tag("static")
+                    Text("Дынамічны").tag("dynamic")
                 }
-                Toggle("One-shot transitions", isOn: $transitions)
+                Toggle("Аднаразовыя пераходы", isOn: $transitions)
             }
-        }.navigationTitle("App settings")
+        }.navigationTitle("Налады")
     }
 }

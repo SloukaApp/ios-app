@@ -30,18 +30,18 @@ final class CardEditor: Identifiable {
     }
 
     func save(using library: LibraryManager) async throws {
-        guard !deck.isEmpty else { throw Message("Choose a deck first.") }
+        guard !deck.isEmpty else { throw Message("Спачатку абярыце калоду.") }
         guard !word.trimmed.isEmpty, word.trimmed.unicodeScalars.count <= 512, !word.contains("\0") else {
-            throw Message("Enter a word with 1 to 512 characters.")
+            throw Message("Слова мусіць змяшчаць ад 1 да 512 знакаў.")
         }
         guard !meanings.isEmpty, meanings.allSatisfy({ $0.definition.nonblank != nil && !$0.definition.contains("\0") }) else {
-            throw Message("Enter a definition for each meaning.")
+            throw Message("Дадайце тлумачэнне для кожнага значэння.")
         }
         guard meanings.allSatisfy({ $0.examples.allSatisfy { $0.text.nonblank != nil && !$0.text.contains("\0") } }) else {
-            throw Message("Fill in or remove empty examples.")
+            throw Message("Запоўніце або выдаліце пустыя прыклады.")
         }
         guard !note.contains("\0"), !meanings.contains(where: { $0.dictionaryName?.contains("\0") == true }) else {
-            throw Message("Remove the unsupported character from the note or dictionary name.")
+            throw Message("Выдаліце недапушчальны знак з нататкі або назвы слоўніка.")
         }
         if original == nil {
             let body = NewCard(word: word.trimmed, meanings: meanings.map {

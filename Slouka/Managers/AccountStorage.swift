@@ -22,7 +22,7 @@ struct KeychainStorage: AccountStorage {
         let status = SecItemCopyMatching(request as CFDictionary, &item)
         if status == errSecItemNotFound { return nil }
         try check(status)
-        guard let data = item as? Data else { throw Message("Could not read the saved account.") }
+        guard let data = item as? Data else { throw Message("Не атрымалася прачытаць звесткі захаванага ўліковага запісу.") }
         return try JSONDecoder().decode(Account.self, from: data)
     }
 

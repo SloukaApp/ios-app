@@ -49,3 +49,21 @@ extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     var nonblank: String? { trimmed.isEmpty ? nil : self }
 }
+
+extension Error {
+    var userMessage: String {
+        if let message = self as? Message { return message.text }
+        if let failure = self as? HTTPFailure { return failure.localizedDescription }
+        if let error = self as? URLError {
+            switch error.code {
+            case .notConnectedToInternet: return "Няма злучэння з інтэрнэтам."
+            case .timedOut: return "Час чакання адказу скончыўся. Паспрабуйце яшчэ раз."
+            case .cannotParseResponse: return "Не атрымалася прачытаць адказ сервера."
+            default: return "Не атрымалася злучыцца з серверам. Паспрабуйце яшчэ раз."
+            }
+        }
+        if self is DecodingError { return "Не атрымалася прачытаць даныя." }
+        if (self as NSError).domain == NSOSStatusErrorDomain { return "Не атрымалася атрымаць доступ да сховішча пароляў." }
+        return "Адбылася памылка. Паспрабуйце яшчэ раз."
+    }
+}
