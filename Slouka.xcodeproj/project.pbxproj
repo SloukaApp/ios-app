@@ -27,10 +27,12 @@
 		33A1953FAB45F1EF93D003AD /* HomeNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2276CD525D3A6A3D3378D21E /* HomeNavigation.swift */; };
 		363CE6A1657CA9899FAD43A7 /* SearchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */; };
 		3C63DCD9A3732806C871E3F1 /* PracticeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90120CA284F1A5DBF35733E /* PracticeManager.swift */; };
+		A6F4D19164DA44DF93156EFB /* OnboardingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57E9BC9D5AF4164B400E917 /* OnboardingManager.swift */; };
 		3DB5ABC05A0B75F34D2CF9F7 /* TestServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B5B243D1DA4287FB4BF0FE /* TestServer.swift */; };
 		3E1E439E2BDFF954B4CA7C07 /* HTTPTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F896B4C5ECEB5987AC47C33 /* HTTPTransport.swift */; };
 		417AEE54D7790E5F96872C9D /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D20F12A4AE7D820FC3971E /* PracticeView.swift */; };
 		6BB27E4E94D34FA8A6E91F0B /* ReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 885AA560F2D5436E91057309 /* ReminderView.swift */; };
+		B87ADEF234B948698EB61906 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACB922BD8C448AE822807EA /* OnboardingView.swift */; };
 		CD7DC898EF4C4E099F49FD20 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C35F38F832C41E5BBF48481 /* ActivityView.swift */; };
 		433CC609F10CC7522CB01AAF /* CardEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B556EE0267AA621DD37F505 /* CardEditor.swift */; };
 		4A0B60F1CF09B16174E2EC3C /* CardEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962B7E35F58F162655D73FE3 /* CardEditorView.swift */; };
@@ -55,6 +57,7 @@
 		7CD0F55E52226E7F8024E48A /* HomeNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2276CD525D3A6A3D3378D21E /* HomeNavigation.swift */; };
 		869932AF5AF7F8A8921D7565 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91736BB47408A1B44DCB497B /* AccountView.swift */; };
 		86C5572BE508AD2DA8797647 /* PracticeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90120CA284F1A5DBF35733E /* PracticeManager.swift */; };
+		DB4327CCC7574426A7F4EC35 /* OnboardingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57E9BC9D5AF4164B400E917 /* OnboardingManager.swift */; };
 		8AF9D218A642574C6B521723 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB281883D1FF705A90A9475 /* Account.swift */; };
 		91A13C6C8DA05D2A491B2B83 /* DictionaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CEBB6BD2A2EA394FBBBF771 /* DictionaryView.swift */; };
 		9290FA7BD4861CA4887595B8 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A416400DBA8B1F3F51C72F /* APIClient.swift */; };
@@ -64,10 +67,12 @@
 		9E25B20C6C56B990E983CF15 /* CardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693505981CE25129072AE4A0 /* CardsView.swift */; };
 		9E7576EAD79AFE4864872B36 /* SearchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */; };
 		A15409B68F15F06277F569D2 /* PracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7D0D92A0E23D2D5982746B7 /* PracticeTests.swift */; };
+		0791E70D1D724BAD8EF2607E /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB37B12CFAE64AF6826AA58C /* OnboardingTests.swift */; };
 		4771C124844D4A61B5656BC1 /* ActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E69D72AB67C44A98D98877B /* ActivityTests.swift */; };
 		A32CB3DC622C658D2D8F4309 /* CardEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B556EE0267AA621DD37F505 /* CardEditor.swift */; };
 		A4DD1CB79509700506F0E41D /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D20F12A4AE7D820FC3971E /* PracticeView.swift */; };
 		D92654EDF16B462B8FA570CE /* ReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 885AA560F2D5436E91057309 /* ReminderView.swift */; };
+		65D18AD98DEF417E884222DA /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACB922BD8C448AE822807EA /* OnboardingView.swift */; };
 		C40391C6E0D4465883D9E1D1 /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C35F38F832C41E5BBF48481 /* ActivityView.swift */; };
 		A8AF4CEBAA762B4EED5C2819 /* CardEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962B7E35F58F162655D73FE3 /* CardEditorView.swift */; };
 		B10A0262F0D8CF0EDDD63521 /* RegistrationLetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC3EDB6FCBF7AAEFAEBF95F /* RegistrationLetter.swift */; };
@@ -81,6 +86,7 @@
 		D4360D8389A4F3F50EC8DF0D /* AccountManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02C333FDAF687220BD01C5E /* AccountManager.swift */; };
 		DB975F18FD1426D3AEF7F8E8 /* LibraryCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A1B8219C0C85FF1113D5AB /* LibraryCache.swift */; };
 		DCA11FEDB3509BD8311792AB /* PracticeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90120CA284F1A5DBF35733E /* PracticeManager.swift */; };
+		6D8EB57CCF6744658E1AE16D /* OnboardingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57E9BC9D5AF4164B400E917 /* OnboardingManager.swift */; };
 		DE3377D8783DA09625F2560F /* SearchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */; };
 		DEE0C21F0748809E67A8115D /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E54C39D7C2FBC5F2C9841B /* Practice.swift */; };
 		84B7FB24F15F413EB35BF08F /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDDC0EA65B994FB287CB042A /* Activity.swift */; };
@@ -104,6 +110,7 @@
 		2276CD525D3A6A3D3378D21E /* HomeNavigation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeNavigation.swift; sourceTree = "<group>"; };
 		28D20F12A4AE7D820FC3971E /* PracticeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
 		885AA560F2D5436E91057309 /* ReminderView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReminderView.swift; sourceTree = "<group>"; };
+		FACB922BD8C448AE822807EA /* OnboardingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		3C35F38F832C41E5BBF48481 /* ActivityView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
 		3F896B4C5ECEB5987AC47C33 /* HTTPTransport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HTTPTransport.swift; sourceTree = "<group>"; };
 		4C106F97AF38C8DD6F441F13 /* SloukaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SloukaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -129,10 +136,12 @@
 		ABBC875CAB6A239F0D47F706 /* start-backend.command */ = {isa = PBXFileReference; includeInIndex = 1; path = "start-backend.command"; sourceTree = "<group>"; };
 		B80E41D9CC25B00E6935774E /* OpeningTransition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OpeningTransition.swift; sourceTree = "<group>"; };
 		B90120CA284F1A5DBF35733E /* PracticeManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeManager.swift; sourceTree = "<group>"; };
+		F57E9BC9D5AF4164B400E917 /* OnboardingManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OnboardingManager.swift; sourceTree = "<group>"; };
 		C02C333FDAF687220BD01C5E /* AccountManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountManager.swift; sourceTree = "<group>"; };
 		CF631F24085139A1CD9C4206 /* Slouka.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Slouka.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D5D0EB4021D7A2AB28CBA652 /* Library.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		D7D0D92A0E23D2D5982746B7 /* PracticeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeTests.swift; sourceTree = "<group>"; };
+		DB37B12CFAE64AF6826AA58C /* OnboardingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
 		2E69D72AB67C44A98D98877B /* ActivityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityTests.swift; sourceTree = "<group>"; };
 		DCB281883D1FF705A90A9475 /* Account.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		DD1A6184ADA6D4EE4E22CE24 /* LibraryManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LibraryManager.swift; sourceTree = "<group>"; };
@@ -200,6 +209,7 @@
 				E3A1B8219C0C85FF1113D5AB /* LibraryCache.swift */,
 				DD1A6184ADA6D4EE4E22CE24 /* LibraryManager.swift */,
 				B90120CA284F1A5DBF35733E /* PracticeManager.swift */,
+				F57E9BC9D5AF4164B400E917 /* OnboardingManager.swift */,
 				1EB4A8FC8EA56AEFBFAA8DF8 /* SearchManager.swift */,
 			);
 			path = Managers;
@@ -252,6 +262,7 @@
 				999ABF008F1A925D05F1B5AC /* PasswordTicket.swift */,
 				28D20F12A4AE7D820FC3971E /* PracticeView.swift */,
 				885AA560F2D5436E91057309 /* ReminderView.swift */,
+				FACB922BD8C448AE822807EA /* OnboardingView.swift */,
 				3C35F38F832C41E5BBF48481 /* ActivityView.swift */,
 				5EC3EDB6FCBF7AAEFAEBF95F /* RegistrationLetter.swift */,
 				7B418E9DB5E02763A8587BB6 /* SharedViews.swift */,
@@ -295,6 +306,7 @@
 				8166B30157E063C1274B2F5B /* AccountTests.swift */,
 				649D009782576C234CEC0E9F /* LibraryTests.swift */,
 				D7D0D92A0E23D2D5982746B7 /* PracticeTests.swift */,
+				DB37B12CFAE64AF6826AA58C /* OnboardingTests.swift */,
 				2E69D72AB67C44A98D98877B /* ActivityTests.swift */,
 				72B5B243D1DA4287FB4BF0FE /* TestServer.swift */,
 				E24FB9E3CA6F58670182DC39 /* TokenRefreshTests.swift */,
@@ -433,6 +445,7 @@
 				DB975F18FD1426D3AEF7F8E8 /* LibraryCache.swift in Sources */,
 				32214156AA49A7574D949222 /* LibraryManager.swift in Sources */,
 				3C63DCD9A3732806C871E3F1 /* PracticeManager.swift in Sources */,
+				A6F4D19164DA44DF93156EFB /* OnboardingManager.swift in Sources */,
 				9E7576EAD79AFE4864872B36 /* SearchManager.swift in Sources */,
 				8AF9D218A642574C6B521723 /* Account.swift in Sources */,
 				529A53962D83D2FAE4C09A01 /* Library.swift in Sources */,
@@ -441,6 +454,7 @@
 				1D92A0EC34F260368E4DC3DE /* AccountTests.swift in Sources */,
 				B11941B3D5D48776F1CD7EA4 /* LibraryTests.swift in Sources */,
 				A15409B68F15F06277F569D2 /* PracticeTests.swift in Sources */,
+				0791E70D1D724BAD8EF2607E /* OnboardingTests.swift in Sources */,
 				4771C124844D4A61B5656BC1 /* ActivityTests.swift in Sources */,
 				3DB5ABC05A0B75F34D2CF9F7 /* TestServer.swift in Sources */,
 				0A50C72163675FE96DFF99E4 /* TokenRefreshTests.swift in Sources */,
@@ -459,6 +473,7 @@
 				0C4E835B71E6160288446C1C /* LibraryCache.swift in Sources */,
 				727A89E5D043E1C45DB3C006 /* LibraryManager.swift in Sources */,
 				DCA11FEDB3509BD8311792AB /* PracticeManager.swift in Sources */,
+				6D8EB57CCF6744658E1AE16D /* OnboardingManager.swift in Sources */,
 				DE3377D8783DA09625F2560F /* SearchManager.swift in Sources */,
 				71625A02F661444C7F4A7B69 /* Account.swift in Sources */,
 				948474749C605659349EC1F4 /* Library.swift in Sources */,
@@ -479,6 +494,7 @@
 				68E0F2E6D2C9947FEFFF694B /* PasswordTicket.swift in Sources */,
 				A4DD1CB79509700506F0E41D /* PracticeView.swift in Sources */,
 				D92654EDF16B462B8FA570CE /* ReminderView.swift in Sources */,
+				65D18AD98DEF417E884222DA /* OnboardingView.swift in Sources */,
 				C40391C6E0D4465883D9E1D1 /* ActivityView.swift in Sources */,
 				DEEA9FC48CC52B631D1B0581 /* RegistrationLetter.swift in Sources */,
 				188C3BD896AA44C12107D413 /* SharedViews.swift in Sources */,
@@ -497,6 +513,7 @@
 				1F735A6BCBA0501B14916ED4 /* LibraryCache.swift in Sources */,
 				6DD1A18303D74E315DD0D28F /* LibraryManager.swift in Sources */,
 				86C5572BE508AD2DA8797647 /* PracticeManager.swift in Sources */,
+				DB4327CCC7574426A7F4EC35 /* OnboardingManager.swift in Sources */,
 				363CE6A1657CA9899FAD43A7 /* SearchManager.swift in Sources */,
 				09F54F641AD73EE1023D5414 /* Account.swift in Sources */,
 				169FA6D91612ADB5198AB6A7 /* Library.swift in Sources */,
@@ -517,6 +534,7 @@
 				E82BD32787CF3B09E4F540A5 /* PasswordTicket.swift in Sources */,
 				417AEE54D7790E5F96872C9D /* PracticeView.swift in Sources */,
 				6BB27E4E94D34FA8A6E91F0B /* ReminderView.swift in Sources */,
+				B87ADEF234B948698EB61906 /* OnboardingView.swift in Sources */,
 				CD7DC898EF4C4E099F49FD20 /* ActivityView.swift in Sources */,
 				B10A0262F0D8CF0EDDD63521 /* RegistrationLetter.swift in Sources */,
 				D0874ECF859DC1E50D4501B9 /* SharedViews.swift in Sources */,

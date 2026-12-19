@@ -177,6 +177,7 @@ private struct DevicesView: View {
 }
 
 struct AppSettingsView: View {
+    @Environment(\.replayOnboarding) private var replayOnboarding
     let account: Account
     let manager: AccountManager
     @AppStorage("flameMode") private var mode = "dynamic"
@@ -198,6 +199,11 @@ struct AppSettingsView: View {
                     Text("Дынамічны").tag("dynamic")
                 }
                 Toggle("Аднаразовыя пераходы", isOn: $transitions)
+            }
+            if let replayOnboarding {
+                Button(action: replayOnboarding) {
+                    Label("Паўтарыць знаёмства з праграмай", systemImage: "arrow.counterclockwise")
+                }
             }
         }.navigationTitle("Налады")
     }

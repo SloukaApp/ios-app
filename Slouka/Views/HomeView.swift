@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var library: LibraryManager
+    @State private var onboarding: OnboardingManager
     @State private var dashboard = ActivityDashboard()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,6 +18,7 @@ struct HomeView: View {
 
     init(api: APIClient, account: Account, cache: LibraryCache) {
         _library = State(initialValue: LibraryManager(api: api, account: account, cache: cache))
+        _onboarding = State(initialValue: OnboardingManager(api: api, account: account))
     }
 
     private var deckKey: String { "cardsDeck.\(library.account.id)" }
@@ -26,6 +28,9 @@ struct HomeView: View {
         VStack(spacing: 0) {
             header
             VStack(spacing: 0) {
+                if tab != .cards, let step = onboarding.step, step != .dictionary {
+                    prompt(step)
+                }
                 if state.busy && library.decks.isEmpty { ProgressView().padding() }
                 if let error = state.error {
                     HStack {
@@ -69,6 +74,7 @@ struct HomeView: View {
             if let cached = library.activity.cachedSummary, cached.timezone != (profile.timezone ?? "UTC") {
                 resetActivity()
             }
+            await onboarding.resume(profile)
             await manager.syncReminder(profile, account: account)
         }
         .onChange(of: scenePhase) { _, phase in
@@ -98,6 +104,7 @@ struct HomeView: View {
     private var searchScreen: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                if onboarding.step == .dictionary { prompt(.dictionary) }
                 DictionaryView(library: library, initialDeck: tab == .cards ? selectedDeck : "")
             }
             .navigationTitle("Слоўнік").navigationBarTitleDisplayMode(.inline)
@@ -105,6 +112,10 @@ struct HomeView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Гатова") {
                         searching = false
+                        if onboarding.step == .dictionary {
+                            onboarding.visit(.practice)
+                            select(.home)
+                        }
                     }.keyboardShortcut(.cancelAction)
                 }
             }
@@ -114,6 +125,11 @@ struct HomeView: View {
     private func accountScreen(_ destination: AccountDestination) -> some View {
         NavigationStack {
             destination.screen(account: library.account, manager: manager)
+                .environment(\.replayOnboarding, {
+                    accountDestination = nil
+                    select(.home)
+                    onboarding.replay()
+                })
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Гатова") { accountDestination = nil }.keyboardShortcut(.cancelAction)
@@ -230,6 +246,26 @@ struct HomeView: View {
     private func select(_ next: HomeTab, fromDeck: Bool = false) {
         guard tab != next else { return }
         returningToDecks = fromDeck
+        if next == .home { onboarding.visit(.practice) }
+        if next == .decks { onboarding.visit(.decks) }
         tab = next
+    }
+
+    private func prompt(_ step: OnboardingManager.Step) -> some View {
+        OnboardingView(step: step, hasDecks: !library.decks.isEmpty) {
+            Task {
+                await onboarding.advance()
+                switch onboarding.step {
+                case .decks: select(.decks)
+                case .dictionary: searching = true
+                case .practice:
+                    searching = false
+                    select(.home)
+                default: break
+                }
+            }
+        } skip: {
+            Task { await onboarding.finish() }
+        }
     }
 }
