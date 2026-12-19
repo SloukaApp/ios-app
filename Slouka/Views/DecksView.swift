@@ -4,7 +4,7 @@ struct DecksView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var opening = OpeningTransition()
     let library: LibraryManager
-    let open: (Deck, DeckOrigin) -> Void
+    let open: (Deck) -> Void
     @State private var name = ""
     @State private var edit: Deck?
     @State private var editing = false
@@ -14,7 +14,7 @@ struct DecksView: View {
     var body: some View {
         LibraryList {
             ForEach(library.decks) { deck in
-                DeckButton(action: { open(deck, $0) }) {
+                Button { open(deck) } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "rectangle.stack.fill").font(.title2).foregroundStyle(Color.accentColor)
                         VStack(alignment: .leading, spacing: 5) {
@@ -41,11 +41,9 @@ struct DecksView: View {
             }
         }
         .refreshable { await state.perform { try await library.refreshDecks() } }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Новая калода", systemImage: "plus") { editor(nil) }
-                    .opensScreen("new", in: opening.match)
-            }
+        .contentMargins(.bottom, 72, for: .scrollContent)
+        .overlay(alignment: .bottomTrailing) {
+            CreateButton(title: "Новая калода", opening: opening.match) { editor(nil) }
         }
         .adaptiveSheet(isPresented: $editing) {
             NavigationStack {

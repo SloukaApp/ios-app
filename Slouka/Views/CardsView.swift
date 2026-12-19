@@ -3,7 +3,7 @@ import SwiftUI
 struct CardsTab: View {
     let library: LibraryManager
     @Binding var selected: String
-    let origin: DeckOrigin?
+    let visibleTab: Bool
     private var deck: Deck? { library.decks.first { $0.id == selected } ?? library.decks.first }
 
     var body: some View {
@@ -12,7 +12,7 @@ struct CardsTab: View {
                 Picker("Калода", selection: Binding(get: { deck.id }, set: { selected = $0 })) {
                     ForEach(library.decks) { Text($0.name).tag($0.id) }
                 }.pickerStyle(.menu).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal)
-                CardsView(library: library, deck: deck, origin: origin).id(deck.id)
+                CardsView(library: library, deck: deck, visibleTab: visibleTab).id(deck.id)
             }
         } else {
             ContentUnavailableView("Пакуль няма калод", systemImage: "rectangle.stack", description: Text("Стварыце калоду на ўкладцы «Мае калоды»."))
@@ -20,20 +20,12 @@ struct CardsTab: View {
     }
 }
 
-private struct FlightRequest: Equatable {
-    let origin: UUID?
-    let ready: Bool
-    let reduced: Bool
-}
-
 private struct CardsView: View {
     var opening = OpeningTransition()
     let library: LibraryManager
     let deck: Deck
-    let origin: DeckOrigin?
+    let visibleTab: Bool
     @State private var editorSource = "new"
-    @State private var flightStart: Date?
-    @State private var lastOrigin: UUID?
     @State private var editor: CardEditor?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var detail: Card?
@@ -45,8 +37,7 @@ private struct CardsView: View {
     var body: some View {
         LibraryList {
             ForEach(cards) { card in
-                CardDetailView(library: library, deck: deck, summary: card, expanded: detail?.id == card.id,
-                               arrival: CardArrival(origin: origin, start: flightStart, index: cards.prefix(6).firstIndex { $0.id == card.id })) {
+                CardDetailView(library: library, deck: deck, summary: card, expanded: detail?.id == card.id) {
                     detail = detail?.id == card.id ? nil : card
                 }
                 .contextMenu { actions(card) }
@@ -57,24 +48,13 @@ private struct CardsView: View {
             ActionFeedback(state: state)
             if state.error != nil { Button("Паспрабаваць яшчэ раз") { Task { await load() } } }
         }
-        .task(id: FlightRequest(origin: origin?.id, ready: !cards.isEmpty, reduced: reduceMotion)) {
-            flightStart = nil
-            guard let origin, !reduceMotion, !cards.isEmpty, origin.frame.width > 0, lastOrigin != origin.id else { return }
-            lastOrigin = origin.id
-            flightStart = .now
-            do {
-                try await Task.sleep(for: .milliseconds(850))
-                flightStart = nil
-            } catch {}
-        }
-        .task { await load() }.refreshable { await load() }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Дадаць картку", systemImage: "plus") {
-                    editorSource = "new"
-                    editor = CardEditor(deck: deck.id)
-                }
-                    .opensScreen("new", in: opening.match)
+        .task(id: visibleTab) { if visibleTab { await load() } }
+        .refreshable { await load() }
+        .contentMargins(.bottom, 72, for: .scrollContent)
+        .overlay(alignment: .bottomTrailing) {
+            CreateButton(title: "Дадаць картку", opening: opening.match) {
+                editorSource = "new"
+                editor = CardEditor(deck: deck.id)
             }
         }
         .adaptiveSheet(item: $editor) { item in
@@ -118,7 +98,6 @@ private struct CardDetailView: View {
     let deck: Deck
     let summary: Card
     let expanded: Bool
-    let arrival: CardArrival
     let toggle: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var detail: Card?
@@ -148,7 +127,6 @@ private struct CardDetailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityValue(expanded ? "Разгорнута" : "Згорнута")
-            .modifier(arrival)
             RibbonLayout(progress: visible ? 1 : 0) {
                 details.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -1,21 +1,17 @@
 import SwiftUI
 
 struct HomeView: View {
-    private enum Tab: String, CaseIterable { case home = "Галоўная", decks = "Мае калоды", cards = "Карткі", dictionary = "Слоўнік" }
-    private var opening = OpeningTransition()
     @State private var library: LibraryManager
-    @State private var tab = Tab.home
-    @State private var searching = false
-    @State private var accountMenu: Tab?
-    @State private var toolbarFrames = [Tab: CGRect]()
-    @Environment(\.colorScheme) private var scheme
-    @State private var accountDestination: AccountDestination?
-    @State private var showingAccount = false
-    @State private var transition: DeckOrigin?
-    @State private var departingPage: UIView?
-    @State private var pageStart: Date?
-    @State private var direction: CGFloat = 1
+    @State private var dashboard = ActivityDashboard()
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("flameMode") private var flame = "dynamic"
+    @AppStorage("flameTransitions") private var flameTransitions = true
+    @State private var tab = HomeTab.home
+    @State private var searching = false
+    @State private var accountMenu = false
+    @State private var accountDestination: AccountDestination?
+    @State private var returningToDecks = false
     @State private var selectedDeck = ""
     @State private var state = ActionState()
 
@@ -23,115 +19,12 @@ struct HomeView: View {
         _library = State(initialValue: LibraryManager(api: api, account: account, cache: cache))
     }
 
-    var body: some View {
-        TabView(selection: Binding(get: { tab }, set: { select($0) })) {
-            page(.home, symbol: "house") {
-                PracticeHomeView(library: library)
-            }
-            page(.decks, symbol: "rectangle.stack") {
-                DecksView(library: library) { deck, origin in
-                    transition = origin
-                    selectedDeck = deck.id
-                    select(.cards)
-                }
-            }
-            page(.cards, symbol: "rectangle.on.rectangle") {
-                CardsTab(library: library, selected: Binding(get: { selectedDeck }, set: { id in
-                    transition = nil
-                    selectedDeck = id
-                }), origin: transition)
-            }
-            page(.dictionary, symbol: "book") {
-                DictionaryView(library: library)
-            }
-        }
-        .task(id: pageStart) {
-            guard pageStart != nil else { return }
-            do {
-                try await Task.sleep(for: .milliseconds(420))
-                pageStart = nil
-                departingPage = nil
-            } catch {}
-        }
-        .task {
-            await state.perform {
-                try library.restore()
-                selectedDeck = UserDefaults.standard.string(forKey: deckKey) ?? ""
-                try await library.refreshDecks()
-            }
-        }
-        .onChange(of: selectedDeck) { _, id in UserDefaults.standard.set(id, forKey: deckKey) }
-        .accessibilityHidden(accountMenu != nil)
-        .overlay {
-            GeometryReader { host in
-                let bounds = host.frame(in: .global)
-                let source = (toolbarFrames[accountMenu ?? tab] ?? .zero).offsetBy(dx: -bounds.minX, dy: -bounds.minY)
-                let width = min(282, max(1, bounds.width - 16))
-                let left = min(max(8, source.maxX - width), max(8, bounds.width - width - 8))
-                let top = max(4, source.maxY + 6)
-                let origin = source.offsetBy(dx: -left, dy: -top)
-                ZStack(alignment: .top) {
-                    if accountMenu != nil {
-                        Button { toggleMenu(nil) } label: {
-                            Color.black.opacity(0.13).ignoresSafeArea().contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain).keyboardShortcut(.cancelAction)
-                        .accessibilityLabel("Закрыць меню профілю")
-                        .transition(.opacity)
-                        AccountMenu(account: library.account, manager: AccountManager(api: library.api)) { destination in
-                            accountDestination = destination
-                            showingAccount = true
-                        }
-                        .frame(width: width)
-                        .modifier(ProfileSurface())
-                        .transition(reduceMotion || source.isEmpty ? .opacity :
-                            .modifier(active: MenuOrigin(source: origin, progress: 0),
-                                      identity: MenuOrigin(source: origin, progress: 1)))
-                        .offset(x: left + width / 2 - bounds.width / 2, y: top)
-                        .accessibilityAddTraits(.isModal)
-                        .accessibilityAction(.escape) { toggleMenu(nil) }
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            }
-            .allowsHitTesting(accountMenu != nil)
-        }
-        .adaptiveSheet(isPresented: $searching) {
-            NavigationStack {
-                DictionaryView(library: library, initialDeck: tab == .cards ? selectedDeck : "")
-                    .navigationTitle("Слоўнік")
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Гатова") { searching = false } } }
-            }
-            .openedFrom("search." + tab.rawValue, in: opening.match)
-        }
-        .adaptiveSheet(isPresented: $showingAccount, onDismiss: {
-            accountDestination = nil
-        }) {
-            NavigationStack {
-                accountDestination?.screen(account: library.account, manager: AccountManager(api: library.api))
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Гатова") { showingAccount = false } } }
-            }
-            .openedFrom("account." + tab.rawValue, in: opening.match)
-        }
-    }
-
-    private func toggleMenu(_ page: Tab?) {
-        withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) { accountMenu = page }
-    }
-
-    private func select(_ next: Tab) {
-        guard tab != next else { return }
-        direction = Tab.allCases.prefix(while: { $0 != next }).contains(tab) ? 1 : -1
-        if next != .cards { transition = nil }
-        departingPage = reduceMotion || (next == .cards && transition != nil) ? nil : opening.match.sources.snapshot(for: "page." + tab.rawValue)
-        pageStart = .now
-        tab = next
-    }
-
     private var deckKey: String { "cardsDeck.\(library.account.id)" }
+    private var manager: AccountManager { AccountManager(api: library.api) }
 
-    private func page<Content: View>(_ page: Tab, symbol: String, @ViewBuilder content: () -> Content) -> some View {
-        NavigationStack {
+    var body: some View {
+        VStack(spacing: 0) {
+            header
             VStack(spacing: 0) {
                 if state.busy && library.decks.isEmpty { ProgressView().padding() }
                 if let error = state.error {
@@ -141,75 +34,202 @@ struct HomeView: View {
                         Button("Паўтарыць") { Task { await state.perform { try await library.refreshDecks() } } }
                     }.padding().background(.thinMaterial)
                 }
-                content()
+                pages
+                HomeNavigation(tab: tab, search: { searching = true }, select: { select($0) })
             }
-            .openingMarker("page." + page.rawValue, in: opening.match)
-            .modifier(PageArrival(start: tab == page && !(page == .cards && transition != nil) ? pageStart : nil, direction: direction, reduceMotion: reduceMotion, departing: tab == page ? departingPage : nil))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .scrollContentBackground(.hidden)
-            .environment(\.libraryRowColor, scheme == .light ? Color(uiColor: .secondarySystemBackground) : nil)
-            .background(Color(uiColor: scheme == .light ? .systemBackground : .systemGroupedBackground).ignoresSafeArea())
-            .navigationTitle(page.rawValue)
+            .accessibilityHidden(accountMenu)
+            .overlay(alignment: .topTrailing) { profileMenu }
+        }
+        .ignoresSafeArea(.keyboard)
+        .accessibilityHidden(searching || accountDestination != nil)
+        .allowsHitTesting(!searching && accountDestination == nil)
+        .overlay {
+            if searching {
+                searchScreen.transition(.opacity)
+            } else if let destination = accountDestination {
+                accountScreen(destination).transition(.opacity)
+            }
+        }
+        .background {
+            ArcTheme.paper.ignoresSafeArea()
+            ArcTheme.gradient.opacity(0.045).ignoresSafeArea()
+        }
+        .task {
+            await state.perform {
+                try library.restore()
+                selectedDeck = UserDefaults.standard.string(forKey: deckKey) ?? ""
+                try await library.refreshDecks()
+            }
+        }
+        .onChange(of: selectedDeck) { _, id in UserDefaults.standard.set(id, forKey: deckKey) }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            let account = library.account
+            guard let profile = try? await manager.profile(account), !Task.isCancelled else { return }
+            if let cached = library.activity.cachedSummary, cached.timezone != (profile.timezone ?? "UTC") {
+                resetActivity()
+            }
+            await manager.syncReminder(profile, account: account)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { dashboard.revision += 1 }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .profileTimezoneChanged)) { event in
+            if event.object as? UUID == library.account.sessionId { resetActivity() }
+        }
+        .task(id: dashboard.revision) { await dashboard.refresh(library) }
+        .onChange(of: dashboard.showingCalendar) { _, visible in
+            if visible { dashboard.revision += 1 }
+        }
+        .sheet(isPresented: $dashboard.showingCalendar) {
+            if let summary = dashboard.summary, let current = ActivityMonth(today: summary.today) {
+                ActivityDetails(library: library, summary: summary, current: current)
+            }
+        }
+    }
+
+    private func resetActivity() {
+        library.activity.invalidate(timezoneChanged: true)
+        dashboard.summary = nil
+        dashboard.revision += 1
+    }
+
+    // Search and account navigation can be reopened without waiting on UIKit dismissal callbacks.
+    private var searchScreen: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                DictionaryView(library: library, initialDeck: tab == .cards ? selectedDeck : "")
+            }
+            .navigationTitle("Слоўнік").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 0) {
-                        if page != .dictionary {
-                            Button { searching = true } label: {
-                                Image(systemName: "magnifyingglass").frame(minWidth: 44, minHeight: 44)
-                            }
-                            .accessibilityLabel("Пошук слоў")
-                            .opensScreen("search." + page.rawValue, in: opening.match)
-                        }
-                        Button { toggleMenu(page) } label: {
-                            Image(systemName: "person.crop.circle").frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel("Уліковы запіс")
-                    }
-                    .buttonStyle(.plain)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
-                        if !rect.isEmpty { toolbarFrames[page] = rect }
-                    }
-                    .opensScreen("account." + page.rawValue, in: opening.match)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Гатова") {
+                        searching = false
+                    }.keyboardShortcut(.cancelAction)
                 }
             }
         }
-        .tabItem { Label(page.rawValue, systemImage: symbol) }
-        .tag(page)
-    }
-}
-
-// Map the menu bounds to the actual toolbar capsule for both insertion and removal.
-private struct MenuOrigin: GeometryEffect {
-    let source: CGRect
-    var progress: CGFloat
-    var animatableData: CGFloat {
-        get { progress }
-        set { progress = newValue }
     }
 
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        guard size.width > 0, size.height > 0 else { return ProjectionTransform(CGAffineTransform.identity) }
-        let remaining = 1 - progress
-        return ProjectionTransform(CGAffineTransform(
-            a: progress + remaining * source.width / size.width, b: 0,
-            c: 0, d: progress + remaining * source.height / size.height,
-            tx: remaining * source.minX, ty: remaining * source.minY))
-    }
-}
-
-private struct ProfileSurface: ViewModifier {
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        #if compiler(>=6.2)
-        if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: shape)
-        } else {
-            content.background(.regularMaterial, in: shape)
-                .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
+    private func accountScreen(_ destination: AccountDestination) -> some View {
+        NavigationStack {
+            destination.screen(account: library.account, manager: manager)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Гатова") { accountDestination = nil }.keyboardShortcut(.cancelAction)
+                    }
+                }
         }
-        #else
-        content.background(.regularMaterial, in: shape)
-            .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
-        #endif
+    }
+
+    @ViewBuilder private var profileMenu: some View {
+        if accountMenu {
+            ZStack(alignment: .topTrailing) {
+                Button { toggleMenu() } label: {
+                    Color.black.opacity(0.10).ignoresSafeArea(edges: .bottom).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityLabel("Закрыць меню профілю")
+                .keyboardShortcut(.cancelAction)
+                ViewThatFits(in: .vertical) {
+                    menuContent
+                    ScrollView { menuContent }
+                }
+                .frame(maxWidth: 288)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
+                .shadow(color: .black.opacity(0.14), radius: 14, y: 5)
+                .padding(.trailing, 16)
+                .padding(.top, 4)
+            }
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) { toggleMenu() }
+            .transition(.opacity)
+        }
+    }
+
+    private var menuContent: some View {
+        AccountMenu(account: library.account, manager: manager) { destination in
+            accountMenu = false
+            accountDestination = destination
+        }
+    }
+
+    private func toggleMenu() {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.13)) { accountMenu.toggle() }
+    }
+
+    private var header: some View {
+        HStack {
+            if tab == .cards && returningToDecks {
+                Button { accountMenu = false; select(.decks) } label: {
+                    Image(systemName: "chevron.backward").frame(width: 44, height: 44)
+                }.accessibilityLabel("Назад да калод")
+            } else {
+                Button {
+                    accountMenu = false
+                    if dashboard.summary == nil { dashboard.revision += 1 }
+                    else { dashboard.showingCalendar = true }
+                } label: {
+                    HStack(spacing: 4) {
+                        FlameView(mode: dashboard.summary?.activeToday == true ? flame : "off",
+                                  transitions: flameTransitions, reduceMotion: reduceMotion)
+                        Text(dashboard.summary.map { String($0.currentStreak) } ?? "–")
+                            .monospacedDigit().fontWeight(.semibold)
+                    }.frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel(dashboard.summary?.streakTitle ?? "Абнавіць актыўнасць")
+                .accessibilityHint("Адкрыць каляндар")
+            }
+            Spacer()
+            Button { toggleMenu() } label: {
+                Image(systemName: "person.fill").font(.body.weight(.medium))
+                    .foregroundStyle(ArcTheme.ink).frame(width: 34, height: 34)
+                    .background(ArcTheme.gradient, in: Circle())
+                    .frame(width: 44, height: 44).contentShape(Circle())
+            }
+            .accessibilityLabel("Уліковы запіс")
+        }
+        .buttonStyle(.plain)
+        .overlay {
+            Text(tab.title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.horizontal, 76).accessibilityAddTraits(.isHeader)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
+    }
+
+    private var pages: some View {
+        ZStack {
+            page(.home) {
+                PracticeHomeView(library: library, dashboard: dashboard) { select(.decks) }
+            }
+            page(.decks) {
+                DecksView(library: library) { deck in
+                    selectedDeck = deck.id
+                    select(.cards, fromDeck: true)
+                }
+            }
+            page(.cards) {
+                CardsTab(library: library, selected: $selectedDeck, visibleTab: tab == .cards)
+            }
+        }
+        .clipped()
+        .scrollContentBackground(.hidden)
+        .environment(\.libraryRowColor, ArcTheme.surface)
+    }
+
+    // Keep each list mounted so reversing a transition preserves its scroll position.
+    private func page<Content: View>(_ item: HomeTab, @ViewBuilder content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .opacity(tab == item ? 1 : 0)
+            .offset(x: reduceMotion || tab == item ? 0 : item.rawValue < tab.rawValue ? -34 : 34)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: tab)
+            .allowsHitTesting(tab == item)
+            .accessibilityHidden(tab != item)
+    }
+
+    private func select(_ next: HomeTab, fromDeck: Bool = false) {
+        guard tab != next else { return }
+        returningToDecks = fromDeck
+        tab = next
     }
 }

@@ -1,8 +1,6 @@
 import SwiftUI
-import CoreMotion
 
 struct PracticeHomeView: View {
-    @Environment(\.libraryRowColor) private var rowColor
     var opening = OpeningTransition()
     let library: LibraryManager
     @State private var selection = ""
@@ -10,9 +8,8 @@ struct PracticeHomeView: View {
     @State private var run: PracticeManager?
     @State private var active = false
     @State private var state = ActionState()
-    @AppStorage("flameMode") private var flame = "dynamic"
-    @AppStorage("flameTransitions") private var flameTransitions = true
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let dashboard: ActivityDashboard
+    let openDecks: () -> Void
     private var deck: Deck? {
         library.decks.first { $0.id == selection } ?? library.decks.first { ($0.cardCounts?.due ?? 0) + ($0.cardCounts?.new ?? 0) > 0 } ?? library.decks.first
     }
@@ -21,16 +18,12 @@ struct PracticeHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                HStack {
-                    FlameView(mode: flame, transitions: flameTransitions, reduceMotion: reduceMotion)
-                    Text("0 дзён запар").font(.subheadline.weight(.medium))
-                }
                 VStack(alignment: .leading, spacing: 16) {
-                    Label("Практыка", systemImage: "rectangle.stack").font(.title2.bold())
+                    Label("Практыка", systemImage: "rectangle.stack").font(.title3.bold())
                     if let deck {
                         Picker("Калода", selection: Binding(get: { deck.id }, set: { selection = $0 })) {
                             ForEach(library.decks) { Text($0.name).tag($0.id) }
-                        }.pickerStyle(.menu).padding(.horizontal, -8)
+                        }.pickerStyle(.menu).padding(.horizontal, -8).font(.headline)
                         let counts = deck.cardCounts ?? CardCounts()
                         Text("На паўтарэнне: \(counts.due) · Новых: \(counts.new)").font(.subheadline).foregroundStyle(.secondary)
                         Picker("Напрамак", selection: $mode) {
@@ -40,19 +33,22 @@ struct PracticeHomeView: View {
                             run = PracticeManager(library: library, deck: deck.id, mode: mode)
                         } label: {
                             Text(active ? "Працягнуць практыку" : "Пачаць практыку").frame(maxWidth: .infinity)
-                        }.primaryActionStyle().controlSize(.large)
+                                .font(.headline).foregroundStyle(ArcTheme.ink)
+                                .frame(minHeight: 50).background(ArcTheme.gradient, in: Capsule())
+                        }.buttonStyle(.plain)
                             .opensScreen("practice", in: opening.match)
-                    } else { Text("Стварыце калоду, каб пачаць практыку.").foregroundStyle(.secondary) }
-                }
-                .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-                .background(rowColor.map(AnyShapeStyle.init) ?? AnyShapeStyle(.regularMaterial), in: RoundedRectangle(cornerRadius: 22))
+                    } else {
+                        Text("Стварыце калоду, каб пачаць практыку.").foregroundStyle(.secondary)
+                        Button("Да калод", action: openDecks).secondaryActionStyle()
+                    }
+                }.dashboardCard()
+                ActivityView(library: library, dashboard: dashboard)
                 ActionFeedback(state: state)
             }
             .frame(maxWidth: 520)
             .padding()
             .frame(maxWidth: .infinity)
         }
-        .background(alignment: .topTrailing) { TiltPattern().allowsHitTesting(false) }
         .onAppear {
             selection = UserDefaults.standard.string(forKey: key + ".deck") ?? ""
             mode = PracticeMode(rawValue: UserDefaults.standard.string(forKey: key + ".mode") ?? "") ?? .forward
@@ -62,6 +58,7 @@ struct PracticeHomeView: View {
         .task(id: [deck?.id ?? "", mode.rawValue]) { checkRun() }
         .fullScreenCover(item: $run, onDismiss: {
             checkRun()
+            dashboard.revision += 1
             Task { await state.perform { try await library.refreshDecks() } }
         }) { PracticeRunView(manager: $0).openedFrom("practice", in: opening.match) }
     }

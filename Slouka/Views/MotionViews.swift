@@ -109,43 +109,13 @@ struct AuthHeaderPattern: View {
     }
 }
 
-struct TiltPattern: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var phase
-    @State private var sensor = CMMotionManager()
-    @State private var tilt = CGSize.zero
-
-    var body: some View {
-        Image(systemName: "character.book.closed.fill")
-            .font(.system(size: 130, weight: .light)).foregroundStyle(Color.accentColor.opacity(0.09))
-            .rotationEffect(.degrees(-14)).offset(tilt).padding()
-            .accessibilityHidden(true)
-            .onAppear { update() }
-            .onChange(of: reduceMotion) { _, _ in update() }
-            .onChange(of: phase) { _, _ in update() }
-            .onDisappear { sensor.stopDeviceMotionUpdates() }
-    }
-
-    private func update() {
-        sensor.stopDeviceMotionUpdates()
-        tilt = .zero
-        guard !reduceMotion, phase == .active, sensor.isDeviceMotionAvailable else { return }
-        sensor.deviceMotionUpdateInterval = 1 / 24
-        sensor.startDeviceMotionUpdates(to: .main) { sample, _ in
-            guard let gravity = sample?.gravity else { return }
-            let offset = CGSize(width: gravity.x * 11, height: gravity.y * 8)
-            Task { @MainActor in tilt = offset }
-        }
-    }
-}
-
 struct FlameView: View {
     let mode: String
     let transitions: Bool
     let reduceMotion: Bool
     var body: some View {
         Image(systemName: mode == "off" ? "flame" : "flame.fill")
-            .foregroundStyle(mode == "off" ? Color.secondary : .orange)
+            .foregroundStyle(mode == "off" ? Color.secondary : ArcTheme.rose)
             .symbolEffect(.pulse, options: .repeating, isActive: mode == "dynamic" && !reduceMotion)
             .contentTransition(.symbolEffect(.replace))
             .animation(transitions && !reduceMotion ? .easeInOut(duration: 0.3) : nil, value: mode)
