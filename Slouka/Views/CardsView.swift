@@ -27,7 +27,7 @@ private struct FlightRequest: Equatable {
 }
 
 private struct CardsView: View {
-    private var opening = OpeningTransition()
+    var opening = OpeningTransition()
     let library: LibraryManager
     let deck: Deck
     let origin: DeckOrigin?
@@ -113,7 +113,7 @@ private struct CardsView: View {
 }
 
 private struct CardDetailView: View {
-    private var opening = OpeningTransition()
+    var opening = OpeningTransition()
     let library: LibraryManager
     let deck: Deck
     let summary: Card

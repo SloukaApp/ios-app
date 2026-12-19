@@ -14,11 +14,15 @@ private struct ActionButtonStyle: ViewModifier {
     #endif
 
     func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26, *), !legacy {
             if primary { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
         } else {
             if primary { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
         }
+        #else
+        if primary { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
+        #endif
     }
 }
 

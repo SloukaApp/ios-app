@@ -98,6 +98,7 @@ struct ContentView: View {
             showAuth = true
         }
         changingSession = true
+        defer { changingSession = false }
         do {
             try await Task.sleep(for: .milliseconds(20))
             let duration = reduced || api.passwordChanged ? 0.14 : 0.44
@@ -110,7 +111,6 @@ struct ContentView: View {
             }
             try Task.checkCancellation()
             if account != nil { showAuth = false } else { home = nil }
-            changingSession = false
         } catch {}
     }
 }

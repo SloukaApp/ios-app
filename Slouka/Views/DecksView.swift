@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DecksView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var opening = OpeningTransition()
+    var opening = OpeningTransition()
     let library: LibraryManager
     let open: (Deck, DeckOrigin) -> Void
     @State private var name = ""

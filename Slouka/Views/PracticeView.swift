@@ -3,7 +3,7 @@ import CoreMotion
 
 struct PracticeHomeView: View {
     @Environment(\.libraryRowColor) private var rowColor
-    private var opening = OpeningTransition()
+    var opening = OpeningTransition()
     let library: LibraryManager
     @State private var selection = ""
     @State private var mode = PracticeMode.forward

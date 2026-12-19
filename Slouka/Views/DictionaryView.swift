@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DictionaryView: View {
-    private var opening = OpeningTransition()
+    var opening = OpeningTransition()
     @State private var articleSource = ""
     let library: LibraryManager
     var initialDeck = ""

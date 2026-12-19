@@ -53,7 +53,7 @@ struct AccountMenu: View {
 private struct AccountView: View {
     let account: Account
     let manager: AccountManager
-    private var opening = OpeningTransition()
+    var opening = OpeningTransition()
 
     var body: some View {
         Form {

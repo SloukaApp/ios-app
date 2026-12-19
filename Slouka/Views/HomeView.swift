@@ -24,7 +24,7 @@ struct HomeView: View {
     }
 
     var body: some View {
-        TabView(selection: Binding(get: { tab }, set: select)) {
+        TabView(selection: Binding(get: { tab }, set: { select($0) })) {
             page(.home, symbol: "house") {
                 PracticeHomeView(library: library)
             }
@@ -200,11 +200,16 @@ private struct MenuOrigin: GeometryEffect {
 private struct ProfileSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        #if compiler(>=6.2)
         if #available(iOS 26, *) {
             content.glassEffect(.regular, in: shape)
         } else {
             content.background(.regularMaterial, in: shape)
                 .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
         }
+        #else
+        content.background(.regularMaterial, in: shape)
+            .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
+        #endif
     }
 }
