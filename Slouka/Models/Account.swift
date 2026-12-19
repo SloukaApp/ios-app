@@ -26,6 +26,33 @@ struct Account: Codable, Equatable, Sendable {
 struct Profile: Decodable {
     let id: String
     let email: String
+    let onboardingCompleted: Bool?
+    let timezone: String?
+    let reminderTime: String?
+
+    var reminderMinutes: Int {
+        let parts = reminderTime?.split(separator: ":") ?? []
+        guard parts.count >= 2, let hour = Int(parts[0]), let minute = Int(parts[1]),
+              (0..<24).contains(hour), (0..<60).contains(minute) else { return 19 * 60 }
+        return hour * 60 + minute
+    }
+
+    // At most 28 days keeps day-of-month IDs unique across month boundaries.
+    func reminderDates(now: Date, lastPractice: Date?) throws -> [DateComponents] {
+        guard let zone = TimeZone(identifier: timezone ?? "UTC") else {
+            throw Message("Абярыце часавы пояс для напамінаў.")
+        }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let reviewed = lastPractice.map { calendar.isDate($0, inSameDayAs: now) } ?? false
+        let minutes = reminderMinutes
+        return ((reviewed ? 1 : 0)..<28).compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: now),
+                  let target = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day),
+                  target > now else { return nil }
+            return calendar.dateComponents([.year, .month, .day, .hour, .minute, .calendar, .timeZone], from: target)
+        }
+    }
 }
 
 struct Device: Codable, Identifiable {

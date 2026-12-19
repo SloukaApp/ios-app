@@ -2,6 +2,55 @@ import XCTest
 
 @MainActor
 final class AccountTests: XCTestCase {
+    func testRemindersSkipPracticeInProfileZoneAcrossMonthBoundary() throws {
+        let profile = Profile(id: "owner", email: "reader@example.org", onboardingCompleted: true,
+                              timezone: "Europe/Minsk", reminderTime: "08:05:00")
+        let now = try Date.ISO8601FormatStyle().parse("2026-01-31T22:00:00Z")
+        let today = try profile.reminderDates(now: now, lastPractice: nil)
+        XCTAssertEqual(today.count, 28)
+        XCTAssertEqual(Set(today.compactMap(\.day)).count, 28)
+        XCTAssertEqual(today.first?.date, try Date.ISO8601FormatStyle().parse("2026-02-01T05:05:00Z"))
+        let afterPractice = try profile.reminderDates(now: now, lastPractice: now.addingTimeInterval(-60))
+        XCTAssertEqual(afterPractice.count, 27)
+        XCTAssertEqual(afterPractice.first?.day, 2)
+    }
+
+    func testReminderProfileUsesDefaultsAndRejectsDifferentAccount() async throws {
+        let f = try Fixture([
+            .init("GET", "users/me", 200, #"{"id":"owner","email":"reader@example.org","reminder_time":null,"timezone":null}"#),
+            .init("GET", "users/me", 200, #"{"id":"other","email":"other@example.org"}"#)
+        ])
+        let manager = AccountManager(api: f.api)
+        let profile = try await manager.profile(f.account)
+        XCTAssertEqual(profile.reminderMinutes, 19 * 60)
+        XCTAssertNil(profile.timezone)
+        do {
+            _ = try await manager.profile(f.account)
+            XCTFail("Unexpected profile for another account")
+        } catch let error as URLError {
+            XCTAssertEqual(error.code, .cannotParseResponse)
+        }
+        await f.server.verify()
+    }
+
+    func testReminderProfileSendsOnlyChangedFields() async throws {
+        let response = #"{"id":"owner","email":"reader@example.org","timezone":"Europe/Minsk","reminder_time":"08:05:00"}"#
+        let f = try Fixture([
+            .init("PATCH", "users/me", 200, response) { request in
+                XCTAssertEqual(try jsonBody(request) as? [String: String], ["timezone": "Europe/Minsk"])
+            },
+            .init("PATCH", "users/me", 200, response) { request in
+                XCTAssertEqual(try jsonBody(request) as? [String: String], ["reminder_time": "08:05:00"])
+            }
+        ])
+        let manager = AccountManager(api: f.api)
+        let zone = try await manager.updateProfile(f.account, timezone: "Europe/Minsk", minutes: nil)
+        XCTAssertEqual(zone.timezone, "Europe/Minsk")
+        let time = try await manager.updateProfile(f.account, timezone: nil, minutes: 485)
+        XCTAssertEqual(time.reminderMinutes, 485)
+        await f.server.verify()
+    }
+
     func testRegistrationConfirmationAndProfile() async throws {
         let f = try Fixture([
             .init("POST", "auth/register", 201) { request in

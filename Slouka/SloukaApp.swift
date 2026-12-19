@@ -72,6 +72,9 @@ struct ContentView: View {
         }
         .allowsHitTesting(!changingSession)
         .task { if !restored { await restore() } }
+        .onChange(of: api.account?.sessionId) { old, _ in
+            if old != nil { PracticeReminder.cancel() }
+        }
         .task(id: api.account?.sessionId) {
             if restored { await updateSession() }
         }

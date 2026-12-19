@@ -1,8 +1,33 @@
 import Foundation
 
+extension Notification.Name {
+    static let profileTimezoneChanged = Notification.Name("profileTimezoneChanged")
+}
+
 @MainActor
 struct AccountManager {
     let api: APIClient
+
+    func profile(_ account: Account) async throws -> Profile {
+        let result: Profile = try await api.request("GET", "users/me", owner: account.sessionId)
+        guard result.id == account.id else { throw URLError(.cannotParseResponse) }
+        return result
+    }
+
+    func updateProfile(_ account: Account, timezone: String?, minutes: Int?) async throws -> Profile {
+        struct Changes: Encodable {
+            let timezone: String?
+            let reminderTime: String?
+        }
+        let time = minutes.map { String(format: "%02d:%02d:00", $0 / 60, $0 % 60) }
+        let body = try APIClient.body(Changes(timezone: timezone, reminderTime: time))
+        let result: Profile = try await api.request("PATCH", "users/me", owner: account.sessionId, body: body)
+        guard result.id == account.id else { throw URLError(.cannotParseResponse) }
+        if timezone != nil {
+            NotificationCenter.default.post(name: .profileTimezoneChanged, object: account.sessionId)
+        }
+        return result
+    }
 
     func login(email: String, password: String, accepted: () async -> Void = {}) async throws {
         let tokens: Tokens = try await api.anonymous("auth/login", ["email": email.trimmed, "password": password])

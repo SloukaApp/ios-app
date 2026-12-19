@@ -6,7 +6,7 @@ enum AccountDestination: String {
     @MainActor @ViewBuilder func screen(account: Account, manager: AccountManager) -> some View {
         switch self {
         case .account: AccountView(account: account, manager: manager)
-        case .settings: AppSettingsView()
+        case .settings: AppSettingsView(account: account, manager: manager)
         }
     }
 }
@@ -177,11 +177,20 @@ private struct DevicesView: View {
 }
 
 struct AppSettingsView: View {
+    let account: Account
+    let manager: AccountManager
     @AppStorage("flameMode") private var mode = "dynamic"
     @AppStorage("flameTransitions") private var transitions = true
 
     var body: some View {
         Form {
+            Section {
+                NavigationLink {
+                    ReminderView(account: account, manager: manager)
+                } label: {
+                    Label("Часавы пояс і напаміны", systemImage: "bell")
+                }
+            }
             Section("Агеньчык серыі") {
                 Picker("Рэжым агеньчыка", selection: $mode) {
                     Text("Выключаны").tag("off")

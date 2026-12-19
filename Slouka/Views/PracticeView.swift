@@ -137,7 +137,8 @@ private struct PracticeRunView: View {
                         }
                     } else if loaded, let session {
                         Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(Color.accentColor)
-                        Text(session.finishedAt == nil ? "Няма картак для практыкі" : "Практыка скончана").font(.title2.bold())
+                        let result = session.finishReason == "interrupted" ? "Практыка завершана датэрмінова" : "Практыка скончана"
+                        Text(session.finishedAt == nil ? "Няма картак для практыкі" : result).font(.title2.bold())
                         Text("Паспяховых адказаў: \(session.successful) з \(session.answered).")
                         Button("На галоўную") { dismiss() }.primaryActionStyle()
                     } else if loaded {
@@ -158,7 +159,7 @@ private struct PracticeRunView: View {
                     }
                 }
             }
-            .confirmationDialog("Скончыць практыку?", isPresented: $finishing, titleVisibility: .visible) {
+            .confirmationDialog("Завяршыць практыку датэрмінова?", isPresented: $finishing, titleVisibility: .visible) {
                 Button("Скасаваць", role: .cancel) {}
                 Button("Скончыць практыку") {
                     Task {
@@ -168,13 +169,21 @@ private struct PracticeRunView: View {
                         }
                     }
                 }
+            } message: {
+                Text("Ацэнкі захаваюцца. Астатнія карткі можна будзе паўтарыць падчас новай практыкі. Каб працягнуць гэтую практыку пазней, націсніце «Скасаваць», а потым «Закрыць».")
             }
             .task { await open() }
         }
     }
 
     private func rate(_ card: PracticeCard, _ grade: Grade) {
-        Task { await state.perform { try await manager.rate(card, grade: grade) } }
+        Task {
+            await state.perform {
+                try await manager.rate(card, grade: grade)
+                guard manager.library.api.account?.sessionId == manager.library.account.sessionId else { return }
+                PracticeReminder.reviewed(account: manager.library.account)
+            }
+        }
     }
 
     private func open() async {
