@@ -65,6 +65,7 @@ final class PracticeManager {
         }
         guard review.eventId.caseInsensitiveCompare(answer.eventId) == .orderedSame, review.sessionCardId == card.id, review.grade == grade,
               let index = value.session.cards.firstIndex(where: { $0.id == card.id }) else { throw URLError(.cannotParseResponse) }
+        library.activity.invalidate()
         value.session.cards[index].grade = grade
         value.session.answered += 1
         if grade.successful { value.session.successful += 1 }
@@ -98,6 +99,7 @@ final class PracticeManager {
 
     private func reconcile(_ session: PracticeSession, expected: String) throws {
         guard session.id == expected, var value = progress else { throw URLError(.cannotParseResponse) }
+        if session.answered > value.session.answered { library.activity.invalidate() }
         value.reconcile(session)
         try persist(value)
     }

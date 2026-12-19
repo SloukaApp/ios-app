@@ -6,6 +6,7 @@ final class LibraryManager {
     let api: APIClient
     let account: Account
     let cache: LibraryCache
+    let activity: ActivityStore
     private(set) var decks: [Deck] = []
     private(set) var cards: [String: [Card]] = [:]
     private var revisions: [String: Int] = [:]
@@ -14,6 +15,7 @@ final class LibraryManager {
         self.api = api
         self.account = account
         self.cache = cache
+        activity = ActivityStore(cache: cache)
     }
 
     func restore() throws { decks = try cache.read("decks") ?? [] }
