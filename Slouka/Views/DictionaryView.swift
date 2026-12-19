@@ -5,14 +5,27 @@ struct DictionaryView: View {
     @State private var articleSource = ""
     let library: LibraryManager
     var initialDeck = ""
+    @State private var mode = DictionaryMode.search
     @State private var input = ""
+    @FocusState private var focused: Bool
     @State private var search = SearchManager()
     @State private var editor: CardEditor?
 
     var body: some View {
         LibraryList {
+            Picker("Від пошуку", selection: $mode) {
+                ForEach(DictionaryMode.allCases, id: \.self) { Text($0.title).tag($0) }
+            }.pickerStyle(.segmented)
             if input.trimmed.isEmpty {
-                ContentUnavailableView("Пошук слоў", systemImage: "book", description: Text("Увядзіце беларускае слова, каб знайсці яго тлумачэнне і дадаць у калоду."))
+                Text(mode == .translate ? "Увядзіце рускае слова для перакладу на беларускую мову." : "Увядзіце беларускае слова, каб знайсці яго ў слоўніку і дадаць у калоду.")
+                    .foregroundStyle(.secondary).font(.subheadline)
+            }
+            if !search.suggestions.isEmpty {
+                Section("Магчыма, вы мелі на ўвазе") {
+                    ForEach(search.suggestions, id: \.self) { suggestion in
+                        Button(suggestion) { input = suggestion }
+                    }
+                }
             }
             ForEach(search.items) { article in
                 ArticleRow(article: article, opening: opening.match) {
@@ -28,9 +41,28 @@ struct DictionaryView: View {
                 Text("Па запыце «\(input.trimmed)» нічога не знойдзена. Праверце напісанне або ўвядзіце іншае слова.").foregroundStyle(.secondary)
             }
         }
-        .searchable(text: $input, placement: .navigationBarDrawer(displayMode: .always), prompt: "Пошук слоў")
-        .onChange(of: input) { _, value in search.search(value, submit: false, library: library) }
-        .onSubmit(of: .search) { search.search(input, submit: true, library: library) }
+        .contentMargins(.top, 12, for: .scrollContent)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Пошук слоў", text: $input)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .focused($focused).submitLabel(.search)
+                    .onSubmit { search.search(input, submit: true, mode: mode, library: library) }
+                if !input.isEmpty {
+                    Button { input = ""; focused = true } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            .frame(width: 36, height: 44)
+                    }.accessibilityLabel("Ачысціць пошук")
+                }
+            }
+            .padding(.horizontal, 18).frame(minHeight: 48)
+            .arcGlass(radius: 24).padding(.horizontal, 16).padding(.vertical, 6)
+        }
+        .onAppear { focused = true }
+        .onChange(of: input) { _, value in search.search(value, submit: false, mode: mode, library: library) }
+        .onChange(of: mode) { _, value in search.search(input, submit: true, mode: value, library: library) }
         .adaptiveSheet(item: $editor) { CardEditorView(editor: $0, library: library).openedFrom(articleSource, in: opening.match) }
     }
 

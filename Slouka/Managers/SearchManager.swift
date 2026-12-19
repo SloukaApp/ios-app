@@ -9,10 +9,14 @@ final class SearchManager {
     private(set) var message: String?
     private(set) var failed = false
     private var task: Task<Void, Never>?
+    private(set) var suggestions: [String] = []
+    private var mode = DictionaryMode.search
     private var term = ""
 
-    func search(_ input: String, submit: Bool, library: LibraryManager) {
+    func search(_ input: String, submit: Bool, mode: DictionaryMode = .search, library: LibraryManager) {
         task?.cancel()
+        self.mode = mode
+        suggestions = []
         items = []
         busy = false
         message = nil
@@ -38,11 +42,13 @@ final class SearchManager {
         failed = false
         message = nil
         let query = term
+        let mode = mode
         task = Task {
             do {
                 if debounce { try await Task.sleep(for: .milliseconds(500)) }
-                let response = try await library.search(query, page: page)
+                let response = try await library.search(query, page: page, mode: mode)
                 try Task.checkCancellation()
+                if page == 1 { suggestions = response.suggestions ?? [] }
                 var seen = Set(items.map(\.id))
                 let added = response.items.filter { seen.insert($0.id).inserted }
                 items += added

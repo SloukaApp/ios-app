@@ -87,6 +87,28 @@ final class LibraryTests: XCTestCase {
 }
 
 extension LibraryTests {
+    func testTranslationsSynonymsAndSuggestions() async throws {
+        let source = #"{"dictionary_id":"d","dictionary_name":"Слоўнік","article_id":"a"}"#
+        let pagination = #"{"upstream_total":1,"upstream_relation":"eq"}"#
+        let f = try Fixture([
+            .init("GET", "translate", 200, """
+                {"items":[{"word":"яблоко","source":\(source),"translations":[{"text":"яблык","examples":["Яблычны сок"]}]}],
+                "suggestions":["яблоня"],"pagination":\(pagination)}
+                """),
+            .init("GET", "synonyms", 200, """
+                {"items":[{"word":"хуткі","source":\(source),"synonyms":"імклівы"}],"pagination":\(pagination)}
+                """)
+        ])
+        let translation = try await f.library.search("яблоко", page: 1, mode: .translate)
+        XCTAssertEqual(translation.suggestions, ["яблоня"])
+        let editor = CardEditor(deck: "d", article: try XCTUnwrap(translation.items.first))
+        XCTAssertEqual(editor.meanings.first?.definition, "яблык")
+        XCTAssertEqual(editor.meanings.first?.examples.first?.text, "Яблычны сок")
+        let synonyms = try await f.library.search("хуткі", page: 1, mode: .synonyms)
+        XCTAssertEqual(synonyms.items.first?.definitions.first?.text, "імклівы")
+        await f.server.verify()
+    }
+
     func testSharedDeckPreviewAndCloneSurviveRefreshFailure() async throws {
         let id = UUID().uuidString.lowercased()
         let path = "decks/\(id)"

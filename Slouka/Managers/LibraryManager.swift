@@ -193,8 +193,8 @@ final class LibraryManager {
         catch let failure as HTTPFailure where failure.status == 404 {}
     }
 
-    func search(_ term: String, page: Int) async throws -> SearchPage {
-        try await api.request("GET", "search", owner: account.sessionId,
+    func search(_ term: String, page: Int, mode: DictionaryMode = .search) async throws -> SearchPage {
+        try await api.request("GET", mode.rawValue, owner: account.sessionId,
                               query: [.init(name: "query", value: term), .init(name: "page", value: String(page))])
     }
 }
