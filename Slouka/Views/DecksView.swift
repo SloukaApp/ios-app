@@ -7,16 +7,19 @@ struct DecksView: View {
     let open: (Deck) -> Void
     @State private var name = ""
     @State private var edit: Deck?
+    @State private var sharing = false
+    @State private var importing = false
     @State private var editing = false
     @State private var deletion: Deck?
     @State private var state = ActionState()
 
     var body: some View {
         LibraryList {
+            Button("Адкрыць калоду па спасылцы", systemImage: "link") { importing = true }
             ForEach(library.decks) { deck in
                 Button { open(deck) } label: {
                     HStack(spacing: 14) {
-                        Image(systemName: "rectangle.stack.fill").font(.title2).foregroundStyle(Color.accentColor)
+                        Image(systemName: deck.visibility == "by_link" ? "link" : "rectangle.stack.fill").font(.title2).foregroundStyle(Color.accentColor)
                         VStack(alignment: .leading, spacing: 5) {
                             Text(deck.name).font(.headline)
                             let counts = deck.cardCounts ?? CardCounts()
@@ -28,7 +31,14 @@ struct DecksView: View {
                 }
                 .buttonStyle(.plain)
                 .swipeActions { actions(deck) }
-                .contextMenu { actions(deck) }
+                .contextMenu {
+                    actions(deck)
+                    if deck.visibility == "by_link" {
+                        ShareLink(item: library.sharedLink(for: deck)) {
+                            Label("Падзяліцца калодай", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
                 .opensScreen("deck." + deck.id, in: opening.match)
             }
             ActionFeedback(state: state)
@@ -45,13 +55,26 @@ struct DecksView: View {
         .overlay(alignment: .bottomTrailing) {
             CreateButton(title: "Новая калода", opening: opening.match) { editor(nil) }
         }
+        .adaptiveSheet(isPresented: $importing) { SharedDeckView(library: library) }
         .adaptiveSheet(isPresented: $editing) {
             NavigationStack {
                 Form {
                     TextField("Назва калоды", text: $name)
+                    if let edit, edit.visibility != "public" {
+                        Section {
+                            Toggle("Доступ па спасылцы", isOn: $sharing)
+                            if sharing && edit.visibility == "by_link" {
+                                ShareLink(item: library.sharedLink(for: edit)) {
+                                    Label("Падзяліцца калодай", systemImage: "square.and.arrow.up")
+                                }
+                            }
+                        } footer: {
+                            Text("Пасля захавання кожны, хто мае спасылку, зможа праглядаць і капіяваць карткі без вашых нататак.")
+                        }
+                    }
                     ActionFeedback(state: state)
                 }
-                .navigationTitle(edit == nil ? "Новая калода" : "Змяніць назву калоды")
+                .navigationTitle(edit == nil ? "Новая калода" : "Змяніць калоду")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Скасаваць") { editing = false } }
                     ToolbarItem(placement: .confirmationAction) { Button("Захаваць") { Task { await save() } } }
@@ -68,11 +91,12 @@ struct DecksView: View {
 
     @ViewBuilder private func actions(_ deck: Deck) -> some View {
         Button("Выдаліць", systemImage: "trash", role: .destructive) { deletion = deck }
-        Button("Змяніць назву", systemImage: "pencil") { editor(deck) }
+        Button("Змяніць калоду", systemImage: "pencil") { editor(deck) }
     }
 
     private func editor(_ deck: Deck?) {
         state.error = nil
+        sharing = deck?.visibility == "by_link"
         edit = deck
         name = deck?.name ?? ""
         editing = true
@@ -83,7 +107,7 @@ struct DecksView: View {
             guard name.trimmed.nonblank != nil, name.trimmed.unicodeScalars.count <= 100, !name.contains("\0") else {
                 throw Message("Назва калоды мусіць змяшчаць ад 1 да 100 знакаў.")
             }
-            try await library.saveDeck(name, existing: edit)
+            try await library.saveDeck(name, existing: edit, shared: sharing)
             editing = false
         }
     }

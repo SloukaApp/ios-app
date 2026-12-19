@@ -155,6 +155,15 @@ private struct CardDetailView: View {
                     }
                 }
                 if let note = detail.note?.nonblank { LabeledContent("Асабістая нататка", value: note).font(.callout) }
+                if !detail.isNew {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Прагрэс").font(.headline)
+                        if let count = detail.repetitions { LabeledContent("Паспяховых адказаў запар", value: String(count)) }
+                        if let days = detail.interval, days > 0 { LabeledContent("Інтэрвал у днях", value: String(days)) }
+                        if let first = reviewDate(detail.learnedAt) { LabeledContent("Першы поспех", value: first) }
+                        if let next = reviewDate(detail.nextReviewAt) { LabeledContent("Наступны паўтор", value: next) }
+                    }.font(.callout)
+                }
                 Button("Змяніць картку", systemImage: "pencil") { editor = CardEditor(deck: deck.id, card: detail) }
                     .buttonStyle(.borderless)
                     .opensScreen("edit", in: opening.match)
@@ -164,6 +173,14 @@ private struct CardDetailView: View {
                 Button("Паўтарыць") { revision += 1 }.buttonStyle(.borderless)
             }
         }
+    }
+
+    private func reviewDate(_ value: String?) -> String? {
+        guard let value,
+              let date = (try? Date(value, strategy: .iso8601)) ??
+                (try? Date(value, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+        else { return nil }
+        return date.formatted(.dateTime.day().month().year().hour().minute().locale(Locale(identifier: "be_BY")))
     }
 
     private func load() async {
