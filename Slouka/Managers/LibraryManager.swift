@@ -193,8 +193,24 @@ final class LibraryManager {
         catch let failure as HTTPFailure where failure.status == 404 {}
     }
 
-    func search(_ term: String, page: Int, mode: DictionaryMode = .search) async throws -> SearchPage {
-        try await api.request("GET", mode.rawValue, owner: account.sessionId,
+    func words(_ term: String, offset: Int) async throws -> WordPage {
+        let page: WordPage = try await api.request("GET", "words", owner: account.sessionId, query: [
+            .init(name: "query", value: term), .init(name: "limit", value: "20"), .init(name: "offset", value: String(offset))
+        ])
+        guard page.offset == offset, page.limit > 0, page.items.count <= page.limit, page.total >= 0 else {
+            throw URLError(.cannotParseResponse)
+        }
+        return page
+    }
+
+    func word(_ id: UUID) async throws -> WordDetail {
+        let detail: WordDetail = try await api.request("GET", "words/\(id.uuidString.lowercased())", owner: account.sessionId)
+        guard detail.id == id else { throw URLError(.cannotParseResponse) }
+        return detail
+    }
+
+    func translate(_ term: String, page: Int) async throws -> TranslationPage {
+        try await api.request("GET", "translate", owner: account.sessionId,
                               query: [.init(name: "query", value: term), .init(name: "page", value: String(page))])
     }
 }

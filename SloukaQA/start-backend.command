@@ -18,5 +18,9 @@ if [ ! -f "$env_file" ]; then
      ln "$temp_env" "$env_file" || test -f "$env_file")
 fi
 docker compose --env-file "$env_file" build api
-docker compose --env-file "$env_file" up -d
+if ! docker compose --env-file "$env_file" up -d; then
+    docker compose --env-file "$env_file" logs migrate >&2
+    exit 1
+fi
+docker compose --env-file "$env_file" logs migrate
 printf '%s\n' 'QA API: http://localhost:18765/api/v1/docs' 'Test inbox: http://localhost:18766/'

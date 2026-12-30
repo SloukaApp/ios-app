@@ -1,11 +1,20 @@
 import Foundation
 import Observation
 
+enum SearchCursor: Equatable {
+    case words(offset: Int)
+    case translate(page: Int)
+}
+
+enum SearchPage {
+    case words(WordPage)
+    case translations(TranslationPage)
+}
+
 struct SearchCache {
     struct Key: Equatable {
         let term: String
-        let mode: DictionaryMode
-        let page: Int
+        let cursor: SearchCursor
     }
 
     private struct Entry {
@@ -39,11 +48,17 @@ final class SearchManager {
         didSet { if input != oldValue { search(submit: false) } }
     }
     var mode = DictionaryMode.search {
-        didSet { if mode != oldValue { submit() } }
+        didSet {
+            guard mode != oldValue else { return }
+            current = nil
+            submit()
+        }
     }
-    private(set) var items: [Article] = []
+    private(set) var words: [WordSummary] = []
+    private(set) var translations: [TranslationEntry] = []
+    var isEmpty: Bool { words.isEmpty && translations.isEmpty }
     private(set) var suggestions: [String] = []
-    private(set) var nextPage: Int?
+    private(set) var next: SearchCursor?
     private(set) var message: String?
     private(set) var failed = false
     private(set) var task: Task<Void, Never>?
@@ -66,7 +81,7 @@ final class SearchManager {
 
     private func search(submit: Bool) {
         let term = input.trimmed.lowercased()
-        let key = SearchCache.Key(term: term, mode: mode, page: 1)
+        let key = SearchCache.Key(term: term, cursor: mode == .translate ? .translate(page: 1) : .words(offset: 0))
         let valid = term.unicodeScalars.count <= 200 && !input.unicodeScalars.contains { $0.value < 32 || $0.value == 127 }
         if valid, current == key {
             if busy {
@@ -85,10 +100,11 @@ final class SearchManager {
         current = nil
         visibleArticle = nil
         suggestions = []
-        items = []
+        words = []
+        translations = []
         message = nil
         failed = false
-        nextPage = nil
+        next = nil
         guard !term.isEmpty else { return }
         guard valid else {
             message = "Увядзіце да 200 знакаў у адзін радок."
@@ -99,13 +115,13 @@ final class SearchManager {
             return
         }
         current = key
-        nextPage = 1
+        next = key.cursor
         load(debounce: !submit)
     }
 
     func load(debounce: Bool = false) {
-        guard let current, let page = nextPage, !busy else { return }
-        let key = SearchCache.Key(term: current.term, mode: current.mode, page: page)
+        guard let current, let next, !busy else { return }
+        let key = SearchCache.Key(term: current.term, cursor: next)
         failed = false
         message = nil
         if let response = cache.value(for: key) {
@@ -118,7 +134,13 @@ final class SearchManager {
                 if debounce { try await Task.sleep(for: .milliseconds(500)) }
                 try Task.checkCancellation()
                 waitingForInput = false
-                let response = try await library.search(key.term, page: page, mode: key.mode)
+                let response: SearchPage
+                switch next {
+                case .words(let offset):
+                    response = .words(try await library.words(key.term, offset: offset))
+                case .translate(let page):
+                    response = .translations(try await library.translate(key.term, page: page))
+                }
                 try Task.checkCancellation()
                 cache.insert(response, for: key)
                 apply(response, for: key)
@@ -132,16 +154,27 @@ final class SearchManager {
     }
 
     private func apply(_ response: SearchPage, for key: SearchCache.Key) {
-        if key.page == 1 { suggestions = response.suggestions ?? [] }
-        var seen = Set(items.map(\.id))
-        let added = response.items.filter { seen.insert($0.id).inserted }
-        items += added
-        if key.page == 1, let index = items.firstIndex(where: { normalize($0.word) == normalize(key.term) }) {
-            items.insert(items.remove(at: index), at: 0)
+        switch response {
+        case .words(let page):
+            if page.offset == 0 { suggestions = page.suggestions }
+            var seen = Set(words.map(\.id))
+            // Keep backend rank and advance by consumed records even for overlapping pages.
+            words += page.items.filter { seen.insert($0.id).inserted }
+            next = page.nextOffset.map { .words(offset: $0) }
+
+        case .translations(let page):
+            guard case .translate(let number) = key.cursor else { return }
+            if number == 1 { suggestions = page.suggestions }
+            var seen = Set(translations.map(\.id))
+            let added = page.items.filter { seen.insert($0.id).inserted }
+            translations += added
+            if number == 1, let index = translations.firstIndex(where: { normalize($0.word) == normalize(key.term) }) {
+                translations.insert(translations.remove(at: index), at: 0)
+            }
+            let articles = Set(translations.map { [$0.source.dictionaryId, $0.source.articleId] })
+            let complete = page.pagination.upstreamRelation == "eq" && articles.count >= page.pagination.upstreamTotal
+            next = added.isEmpty || complete ? nil : .translate(page: number + 1)
         }
-        let articles = Set(items.map { [$0.source.dictionaryId, $0.source.articleId] })
-        let complete = response.pagination.upstreamRelation == "eq" && articles.count >= response.pagination.upstreamTotal
-        nextPage = added.isEmpty || complete ? nil : key.page + 1
     }
 
     private func normalize(_ word: String) -> String {

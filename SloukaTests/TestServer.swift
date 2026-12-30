@@ -69,3 +69,17 @@ struct Fixture {
 func jsonBody(_ request: URLRequest) throws -> [String: Any] {
     try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(request.httpBody)) as? [String: Any])
 }
+
+extension Fixture {
+    // Synthetic API contracts shared with SloukaApp/backend tests/fixtures/words.
+    static func dictionary(_ name: String) throws -> String {
+        let url = try XCTUnwrap(Bundle(for: SearchTests.self).url(forResource: name, withExtension: "json", subdirectory: "Words"))
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+}
+
+func parameters(_ request: URLRequest) throws -> [String: String] {
+    let url = try XCTUnwrap(request.url)
+    let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+    return Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") })
+}
