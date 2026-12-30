@@ -53,23 +53,20 @@ struct AccountMenu: View {
 private struct AccountView: View {
     let account: Account
     let manager: AccountManager
-    var opening = OpeningTransition()
 
     var body: some View {
         Form {
             Section("Уліковы запіс Sloŭka") { Label(account.email, systemImage: "person.crop.circle.fill") }
             Section("Бяспека") {
                 NavigationLink {
-                    ChangePasswordView(account: account, manager: manager).openedFrom("password", in: opening.match)
+                    ChangePasswordView(account: account, manager: manager)
                 } label: {
                     Text("Змяніць пароль").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .opensScreen("password", in: opening.match)
                 }
                 NavigationLink {
-                    DevicesView(account: account, manager: manager).openedFrom("sessions", in: opening.match)
+                    DevicesView(account: account, manager: manager)
                 } label: {
                     Text("Сеансы").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .opensScreen("sessions", in: opening.match)
                 }
             }
         }

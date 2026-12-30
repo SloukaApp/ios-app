@@ -9,6 +9,7 @@ struct HomeView: View {
     @AppStorage("flameMode") private var flame = "dynamic"
     @AppStorage("flameTransitions") private var flameTransitions = true
     @State private var tab = HomeTab.home
+    @State private var search: SearchManager
     @State private var searching = false
     @State private var accountMenu = false
     @State private var accountDestination: AccountDestination?
@@ -17,47 +18,35 @@ struct HomeView: View {
     @State private var state = ActionState()
 
     init(api: APIClient, account: Account, cache: LibraryCache) {
-        _library = State(initialValue: LibraryManager(api: api, account: account, cache: cache))
+        let library = LibraryManager(api: api, account: account, cache: cache)
+        _library = State(initialValue: library)
+        _search = State(initialValue: SearchManager(library: library))
         _onboarding = State(initialValue: OnboardingManager(api: api, account: account))
     }
 
     private var deckKey: String { "cardsDeck.\(library.account.id)" }
     private var manager: AccountManager { AccountManager(api: library.api) }
 
+    private func presentationAnimation(opening: Bool) -> Animation {
+        if reduceMotion { return .easeOut(duration: 0.12) }
+        return opening ? .smooth(duration: 0.26) : .easeOut(duration: 0.18)
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            VStack(spacing: 0) {
-                if tab != .cards, let step = onboarding.step, step != .dictionary {
-                    prompt(step)
+        NavigationStack {
+            home
+                .navigationTitle(tab.title)
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(item: $accountDestination) { destination in
+                    destination.screen(account: library.account, manager: manager)
+                        .toolbar(.visible, for: .navigationBar)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .environment(\.replayOnboarding, {
+                            accountDestination = nil
+                            select(.home)
+                            onboarding.replay()
+                        })
                 }
-                if state.busy && library.decks.isEmpty { ProgressView().padding() }
-                if let error = state.error {
-                    HStack {
-                        Text(error).font(.footnote)
-                        Spacer()
-                        Button("Паўтарыць") { Task { await state.perform { try await library.refreshDecks() } } }
-                    }.padding().background(.thinMaterial)
-                }
-                pages
-                HomeNavigation(tab: tab, search: { searching = true }, select: { select($0) })
-            }
-            .accessibilityHidden(accountMenu)
-            .overlay(alignment: .topTrailing) { profileMenu }
-        }
-        .ignoresSafeArea(.keyboard)
-        .accessibilityHidden(searching || accountDestination != nil)
-        .allowsHitTesting(!searching && accountDestination == nil)
-        .overlay {
-            if searching {
-                searchScreen.transition(.opacity)
-            } else if let destination = accountDestination {
-                accountScreen(destination).transition(.opacity)
-            }
-        }
-        .background {
-            ArcTheme.paper.ignoresSafeArea()
-            ArcTheme.gradient.opacity(0.045).ignoresSafeArea()
         }
         .task {
             await state.perform {
@@ -87,6 +76,9 @@ struct HomeView: View {
         .onChange(of: dashboard.showingCalendar) { _, visible in
             if visible { dashboard.revision += 1 }
         }
+        .onChange(of: searching) { _, visible in
+            if !visible { finishSearch() }
+        }
         .sheet(isPresented: $dashboard.showingCalendar) {
             if let summary = dashboard.summary, let current = ActivityMonth(today: summary.today) {
                 ActivityDetails(library: library, summary: summary, current: current)
@@ -100,52 +92,66 @@ struct HomeView: View {
         dashboard.revision += 1
     }
 
-    // Search and account navigation can be reopened without waiting on UIKit dismissal callbacks.
-    private var searchScreen: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                if onboarding.step == .dictionary { prompt(.dictionary) }
-                DictionaryView(library: library, initialDeck: tab == .cards ? selectedDeck : "")
-            }
-            .navigationTitle("Слоўнік").navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Гатова") {
-                        searching = false
-                        if onboarding.step == .dictionary {
-                            onboarding.visit(.practice)
-                            select(.home)
-                        }
-                    }.keyboardShortcut(.cancelAction)
+    private var home: some View {
+        VStack(spacing: 0) {
+            header
+                .offset(y: searching && !reduceMotion ? 16 : 0)
+                .animation(.easeInOut(duration: 0.22), value: searching)
+            homeContent
+                .accessibilityHidden(accountMenu)
+                .overlay(alignment: .topTrailing) { profileMenu }
+        }
+        .ignoresSafeArea(.keyboard)
+        .background {
+            ArcTheme.paper.ignoresSafeArea()
+            ArcTheme.gradient.opacity(0.045).ignoresSafeArea()
+        }
+        .allowsHitTesting(!searching)
+        .accessibilityHidden(searching)
+        .overlayPreferenceValue(SearchOrigin.self) { source in
+            if let source {
+                SearchPanel(search: search, presented: $searching, source: source) {
+                    if onboarding.step == .dictionary { prompt(.dictionary) }
+                    DictionaryView(search: search, initialDeck: tab == .cards ? selectedDeck : "")
                 }
+                .opacity(accountMenu ? 0.90 : 1)
             }
         }
     }
 
-    private func accountScreen(_ destination: AccountDestination) -> some View {
-        NavigationStack {
-            destination.screen(account: library.account, manager: manager)
-                .environment(\.replayOnboarding, {
-                    accountDestination = nil
-                    select(.home)
-                    onboarding.replay()
-                })
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Гатова") { accountDestination = nil }.keyboardShortcut(.cancelAction)
-                    }
-                }
+    private var homeContent: some View {
+        VStack(spacing: 0) {
+            if tab != .cards, let step = onboarding.step, step != .dictionary {
+                prompt(step)
+            }
+            if state.busy && library.decks.isEmpty { ProgressView().padding() }
+            if let error = state.error {
+                HStack {
+                    Text(error).font(.footnote)
+                    Spacer()
+                    Button("Паўтарыць") { Task { await state.perform { try await library.refreshDecks() } } }
+                }.padding().background(.thinMaterial)
+            }
+            pages
+            HomeNavigation(tab: tab, search: { searching = true }, select: { select($0) })
         }
     }
 
-    @ViewBuilder private var profileMenu: some View {
-        if accountMenu {
-            ZStack(alignment: .topTrailing) {
-                Button { toggleMenu() } label: {
+    private func finishSearch() {
+        guard onboarding.step == .dictionary else { return }
+        onboarding.visit(.practice)
+        select(.home)
+    }
+
+    private var profileMenu: some View {
+        ZStack(alignment: .topTrailing) {
+            if accountMenu {
+                Button { accountMenu = false } label: {
                     Color.black.opacity(0.10).ignoresSafeArea(edges: .bottom).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityLabel("Закрыць меню профілю")
                 .keyboardShortcut(.cancelAction)
+                .transition(.opacity)
                 ViewThatFits(in: .vertical) {
                     menuContent
                     ScrollView { menuContent }
@@ -153,13 +159,19 @@ struct HomeView: View {
                 .frame(maxWidth: 288)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
                 .shadow(color: .black.opacity(0.14), radius: 14, y: 5)
+                .transition(reduceMotion ? .opacity : .scale(scale: 0.9, anchor: .topTrailing)
+                    .combined(with: .offset(y: -6)).combined(with: .opacity))
                 .padding(.trailing, 16)
                 .padding(.top, 4)
+                .zIndex(1)
             }
-            .accessibilityAddTraits(.isModal)
-            .accessibilityAction(.escape) { toggleMenu() }
-            .transition(.opacity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+        .animation(presentationAnimation(opening: accountMenu), value: accountMenu)
+        .allowsHitTesting(accountMenu)
+        .accessibilityHidden(!accountMenu)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { accountMenu = false }
     }
 
     private var menuContent: some View {
@@ -167,10 +179,6 @@ struct HomeView: View {
             accountMenu = false
             accountDestination = destination
         }
-    }
-
-    private func toggleMenu() {
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.13)) { accountMenu.toggle() }
     }
 
     private var header: some View {
@@ -196,17 +204,21 @@ struct HomeView: View {
                 .accessibilityHint("Адкрыць каляндар")
             }
             Spacer()
-            Button { toggleMenu() } label: {
+            Button { accountMenu.toggle() } label: {
                 Image(systemName: "person.fill").font(.body.weight(.medium))
                     .foregroundStyle(ArcTheme.ink).frame(width: 34, height: 34)
                     .background(ArcTheme.gradient, in: Circle())
+                    .scaleEffect(accountMenu && !reduceMotion ? 0.92 : 1)
+                    .animation(presentationAnimation(opening: accountMenu), value: accountMenu)
                     .frame(width: 44, height: 44).contentShape(Circle())
             }
             .accessibilityLabel("Уліковы запіс")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HomeButtonStyle())
         .overlay {
             Text(tab.title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                .contentTransition(.opacity)
+                .animation(.easeOut(duration: 0.16), value: tab)
                 .padding(.horizontal, 76).accessibilityAddTraits(.isHeader)
         }
         .padding(.horizontal, 16).padding(.vertical, 4)

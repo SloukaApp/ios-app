@@ -31,6 +31,7 @@ private struct CardsView: View {
     @State private var detail: Card?
     @State private var deletion: Card?
     @State private var state = ActionState()
+    @State private var hasLoaded = false
 
     private var cards: [Card] { library.cards[deck.id] ?? [] }
 
@@ -44,13 +45,21 @@ private struct CardsView: View {
                 .swipeActions { actions(card) }
                 .opensScreen("card." + card.id, in: opening.match)
             }
-            if cards.isEmpty && !state.busy && state.error == nil { Text("У калодзе пакуль няма картак. Націсніце «+», каб дадаць першую.").foregroundStyle(.secondary) }
-            ActionFeedback(state: state)
-            if state.error != nil { Button("Паспрабаваць яшчэ раз") { Task { await load() } } }
+            if state.error != nil {
+                ActionFeedback(state: state)
+                Button("Паспрабаваць яшчэ раз") { Task { await load() } }
+            } else if cards.isEmpty && hasLoaded {
+                Text("У калодзе пакуль няма картак. Націсніце «+», каб дадаць першую.").foregroundStyle(.secondary)
+            }
         }
         .task(id: visibleTab) { if visibleTab { await load() } }
         .refreshable { await load() }
         .contentMargins(.bottom, 72, for: .scrollContent)
+        .overlay {
+            if cards.isEmpty && !hasLoaded && state.busy {
+                ProgressView().accessibilityLabel("Загрузка")
+            }
+        }
         .overlay(alignment: .bottomTrailing) {
             CreateButton(title: "Дадаць картку", opening: opening.match) {
                 editorSource = "new"
@@ -88,6 +97,7 @@ private struct CardsView: View {
         await state.perform {
             try library.restoreCards(in: deck.id)
             try await library.refreshCards(in: deck.id)
+            hasLoaded = true
         }
     }
 }

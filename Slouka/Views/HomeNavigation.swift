@@ -59,6 +59,17 @@ enum HomeTab: Int, CaseIterable {
     }
 }
 
+struct HomeButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduced
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.78 : 1)
+            .scaleEffect(configuration.isPressed && !reduced ? 0.96 : 1)
+            .animation(.easeOut(duration: configuration.isPressed ? 0.08 : 0.16), value: configuration.isPressed)
+    }
+}
+
 struct HomeNavigation: View {
     let tab: HomeTab
     let search: () -> Void
@@ -71,17 +82,10 @@ struct HomeNavigation: View {
         let layout = height == .compact ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
         layout {
             Button(action: search) {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass")
-                    Text("Пошук слоў")
-                    Spacer()
-                }
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 18).frame(minHeight: 48)
-                .arcGlass(radius: 24)
-                .contentShape(Capsule())
+                Color.clear.frame(height: 48).contentShape(Capsule())
+                    .anchorPreference(key: SearchOrigin.self, value: .bounds) { $0 }
             }
-            .clipShape(Capsule())
+            .accessibilityLabel("Пошук слоў")
             HStack(spacing: 2) {
                 ForEach(HomeTab.allCases, id: \.self) { item in
                     let active = item == tab
@@ -106,9 +110,9 @@ struct HomeNavigation: View {
                 }
             }
             .padding(5).arcGlass(radius: 30)
-            .animation(reduced ? nil : .easeInOut(duration: 0.21), value: tab)
+            .animation(reduced ? nil : .smooth(duration: 0.26), value: tab)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HomeButtonStyle())
         .frame(maxWidth: height == .compact ? 900 : 540)
         .padding(.horizontal, 16).padding(.vertical, 8)
     }

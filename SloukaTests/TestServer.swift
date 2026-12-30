@@ -8,10 +8,10 @@ actor TestServer: HTTPTransport {
         let path: String
         let status: Int
         let json: String
-        let check: @Sendable (URLRequest) throws -> Void
+        let check: @Sendable (URLRequest) async throws -> Void
 
         init(_ method: String, _ path: String, _ status: Int = 200, _ json: String = "",
-             check: @escaping @Sendable (URLRequest) throws -> Void = { _ in }) {
+             check: @escaping @Sendable (URLRequest) async throws -> Void = { _ in }) {
             self.method = method
             self.path = path
             self.status = status
@@ -23,13 +23,13 @@ actor TestServer: HTTPTransport {
     private var replies: [Reply]
     init(_ replies: [Reply]) { self.replies = replies }
 
-    func response(for request: URLRequest) throws -> (Data, HTTPURLResponse) {
+    func response(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         guard !replies.isEmpty else { XCTFail("Unexpected request"); throw URLError(.badURL) }
         let next = replies.removeFirst()
         let url = try XCTUnwrap(request.url)
         XCTAssertEqual(request.httpMethod, next.method)
         XCTAssertEqual(url.path(percentEncoded: false), "/api/v1/" + next.path)
-        try next.check(request)
+        try await next.check(request)
         if next.status == 0 { throw URLError(.networkConnectionLost) }
         return (Data(next.json.utf8), HTTPURLResponse(url: url, statusCode: next.status, httpVersion: nil, headerFields: nil)!)
     }
