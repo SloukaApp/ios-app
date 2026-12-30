@@ -14,11 +14,15 @@ private struct ActionButtonStyle: ViewModifier {
     #endif
 
     func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26, *), !legacy {
             if primary { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
         } else {
             if primary { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
         }
+        #else
+        if primary { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
+        #endif
     }
 }
 
@@ -35,7 +39,7 @@ final class ActionState {
         do { try await action() }
         catch {
             guard !Task.isCancelled, !(error is CancellationError) else { return }
-            self.error = error.localizedDescription
+            self.error = error.userMessage
         }
     }
 }
@@ -43,7 +47,7 @@ final class ActionState {
 struct ActionFeedback: View {
     let state: ActionState
     var body: some View {
-        if state.busy { ProgressView().accessibilityLabel("Loading") }
+        if state.busy { ProgressView().accessibilityLabel("Загрузка") }
         if let error = state.error {
             Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.red)
         }
@@ -106,7 +110,7 @@ struct PasswordField: View {
                     .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(visible ? "Hide password" : "Show password")
+            .accessibilityLabel(visible ? "Схаваць пароль" : "Паказаць пароль")
         }
     }
 }
@@ -123,18 +127,18 @@ private struct EyeSlash: Shape {
 struct PasswordRules {
     static func email(_ value: String) throws {
         guard value.trimmed.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil else {
-            throw Message("Enter a valid email address.")
+            throw Message("Праверце адрас электроннай пошты. Ён мусіць змяшчаць знак @ і назву дамена.")
         }
     }
 
     static func newPassword(_ password: String, confirmation: String) throws {
-        guard password.unicodeScalars.count >= 8, password.nonblank != nil else { throw Message("Use at least 8 characters.") }
-        guard confirmation == password else { throw Message("Passwords must match.") }
+        guard password.unicodeScalars.count >= 8, password.nonblank != nil else { throw Message("Пароль мусіць змяшчаць не менш за 8 знакаў.") }
+        guard confirmation == password else { throw Message("Паролі не супадаюць.") }
     }
 
     static func code(_ code: String) throws {
         guard code.range(of: #"^[a-zA-Z0-9]{6}$"#, options: .regularExpression) != nil else {
-            throw Message("Enter the six-character code from your email.")
+            throw Message("Увядзіце 6 знакаў з ліста. Выкарыстоўвайце лацінскія літары і лічбы.")
         }
     }
 }

@@ -16,15 +16,15 @@ struct SloukaQAApp: App {
                     .modelContainer(container)
                     .preferredColorScheme(dark ? .dark : .light)
             case .failure(let error):
-                ContentUnavailableView("Could not open QA storage", systemImage: "externaldrive.badge.exclamationmark",
-                                       description: Text(error.localizedDescription))
+                ContentUnavailableView("Не атрымалася адкрыць тэставае сховішча", systemImage: "externaldrive.badge.exclamationmark",
+                                       description: Text(error.userMessage))
             }
         }
         .commands {
-            CommandMenu("SloukaQA") {
-                Button("Switch appearance") { dark.toggle() }
+            CommandMenu("Sloŭka QA") {
+                Button("Змяніць тэму") { dark.toggle() }
                     .keyboardShortcut("l", modifiers: [.command, .shift])
-                Link("Open test inbox", destination: QABench.inbox)
+                Link("Адкрыць тэставую пошту", destination: QABench.inbox)
             }
         }
     }
@@ -59,24 +59,24 @@ private struct QABench: View {
     @ViewBuilder private func controls(wide: Bool) -> some View {
         if wide {
             VStack(alignment: .leading, spacing: 16) {
-                Picker("Appearance", selection: $dark) {
-                    Text("Light").tag(false)
-                    Text("Dark").tag(true)
+                Picker("Тэма", selection: $dark) {
+                    Text("Светлая").tag(false)
+                    Text("Цёмная").tag(true)
                 }.pickerStyle(.segmented)
-                Picker("Screen size", selection: $size) {
+                Picker("Памер экрана", selection: $size) {
                     Text("375 × 667").tag(0)
                     Text("390 × 844").tag(1)
-                    Text("Window").tag(2)
+                    Text("Акно").tag(2)
                 }.pickerStyle(.menu)
-                Toggle("Older button style", isOn: $legacy)
-                Link("Test inbox", destination: Self.inbox)
+                Toggle("Ранейшы стыль кнопак", isOn: $legacy)
+                Link("Тэставая пошта", destination: Self.inbox)
             }
             .frame(width: 200)
         } else {
             HStack {
-                Button(dark ? "Light" : "Dark", systemImage: dark ? "sun.max" : "moon") { dark.toggle() }
+                Button(dark ? "Светлая" : "Цёмная", systemImage: dark ? "sun.max" : "moon") { dark.toggle() }
                 Spacer()
-                Link("Test inbox", destination: Self.inbox)
+                Link("Тэставая пошта", destination: Self.inbox)
             }
             .padding(.horizontal).padding(.bottom, 4)
         }

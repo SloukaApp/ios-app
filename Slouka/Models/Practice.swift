@@ -2,17 +2,17 @@ import Foundation
 
 enum PracticeMode: String, Codable, CaseIterable {
     case forward, reverse
-    var title: String { self == .forward ? "Word → meaning" : "Meaning → word" }
+    var title: String { self == .forward ? "Слова → значэнне" : "Значэнне → слова" }
 }
 
 enum Grade: Int, CaseIterable, Codable {
     case forgot = 1, hard = 2, good = 4, easy = 5
     var title: String {
         switch self {
-        case .forgot: "Forgot"
-        case .hard: "Partly remembered"
-        case .good: "Remembered"
-        case .easy: "Easy"
+        case .forgot: "Зноў"
+        case .hard: "Цяжка"
+        case .good: "Добра"
+        case .easy: "Лёгка"
         }
     }
     var successful: Bool { self == .good || self == .easy }

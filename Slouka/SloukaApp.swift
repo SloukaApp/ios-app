@@ -26,8 +26,8 @@ struct SloukaApp: App {
         case .success(let container):
             ContentView(api: api).modelContainer(container)
         case .failure(let error):
-            ContentUnavailableView("Could not open local storage", systemImage: "externaldrive.badge.exclamationmark",
-                                   description: Text(error.localizedDescription))
+            ContentUnavailableView("Не атрымалася адкрыць лакальнае сховішча", systemImage: "externaldrive.badge.exclamationmark",
+                                   description: Text(error.userMessage))
         }
     }
 }
@@ -50,7 +50,7 @@ struct ContentView: View {
             if !restored {
                 VStack {
                     ActionFeedback(state: state)
-                    if state.error != nil { Button("Try again") { Task { await restore() } } }
+                    if state.error != nil { Button("Паспрабаваць яшчэ раз") { Task { await restore() } } }
                 }
             } else {
                 if let home {
@@ -98,6 +98,7 @@ struct ContentView: View {
             showAuth = true
         }
         changingSession = true
+        defer { changingSession = false }
         do {
             try await Task.sleep(for: .milliseconds(20))
             let duration = reduced || api.passwordChanged ? 0.14 : 0.44
@@ -110,7 +111,6 @@ struct ContentView: View {
             }
             try Task.checkCancellation()
             if account != nil { showAuth = false } else { home = nil }
-            changingSession = false
         } catch {}
     }
 }

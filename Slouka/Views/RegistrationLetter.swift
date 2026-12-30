@@ -6,7 +6,7 @@ struct RegistrationLetter<CodeField: View>: View, Animatable {
     let email: String
     nonisolated var openness: CGFloat
     nonisolated var impression: CGFloat
-    var stampText = "EMAIL VERIFIED"
+    let resettingPassword: Bool
     var reduceMotion: Bool
     @ViewBuilder var codeField: () -> CodeField
     @ScaledMetric private var pocket: CGFloat = 100
@@ -22,12 +22,12 @@ struct RegistrationLetter<CodeField: View>: View, Animatable {
         let pocket = self.pocket
         let hiddenFraction = 1 - min(1, max(0, (openness - 0.22) / 0.78))
         VStack(spacing: 10) {
-            Text(stampText == "PASSWORD RESET" ? "Reset password" : "Confirm your email")
+            Text(resettingPassword ? "Скінуць пароль" : "Пацвердзіце адрас пошты")
                 .font(.title3.bold())
-            Text("Enter the code sent to \(email)")
+            Text("Увядзіце код, дасланы на \(email)")
                 .font(.subheadline).multilineTextAlignment(.center)
             codeField()
-            Text(stampText)
+            Text(resettingPassword ? "СКІД ПАРОЛЯ" : "ПОШТА ПАЦВЕРДЖАНА")
                 .font(.system(.caption, design: .monospaced, weight: .heavy))
                 .padding(5).overlay(RoundedRectangle(cornerRadius: 3).stroke(lineWidth: 2))
                 .foregroundStyle(.primary)

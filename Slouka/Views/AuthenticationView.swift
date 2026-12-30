@@ -14,10 +14,10 @@ struct AuthenticationView: View {
 
         var title: String {
             switch self {
-            case .login: "Log in"
-            case .register: "Create an account"
-            case .confirm: "Confirm your email"
-            case .requestReset, .reset: "Reset password"
+            case .login: "Увайсці"
+            case .register: "Стварыць уліковы запіс"
+            case .confirm: "Пацвердзіце адрас пошты"
+            case .requestReset, .reset: "Скінуць пароль"
             }
         }
     }
@@ -75,7 +75,7 @@ struct AuthenticationView: View {
             }
         }
         .onAppear {
-            if manager.api.passwordChanged { notice = "Password changed. Log in with your new password." }
+            if manager.api.passwordChanged { notice = "Пароль зменены. Увайдзіце з новым паролем." }
         }
     }
 
@@ -110,7 +110,7 @@ struct AuthenticationView: View {
                                         Image(systemName: "chevron.backward").frame(minWidth: 28, minHeight: 32)
                                     }
                                     .secondaryActionStyle().buttonBorderShape(.circle)
-                                    .accessibilityLabel("Back")
+                                    .accessibilityLabel("Назад")
                                 }
                             }.frame(minHeight: 44)
                             Text(step.title)
@@ -147,27 +147,27 @@ struct AuthenticationView: View {
     private func formContents(height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if step == .login || step == .register {
-                Text(step == .login ? "Use your Slouka account to learn words." : "Create your account in two steps.")
+                Text(step == .login ? "Увайдзіце ў Sloŭka, каб вучыць словы." : "Стварыце ўліковы запіс за два крокі.")
                     .font(.subheadline).padding(.horizontal, 6)
                 ClubCard(registration: step == .register, signature: signature, shine: shine, animateArrival: !returningToLogin) {
                     AccountFieldGroup {
                         emailField.frame(minHeight: 48)
                         Divider()
-                        passwordField("Password", value: $password, new: step == .register, field: .password)
+                        passwordField("Пароль", value: $password, new: step == .register, field: .password)
                             .frame(minHeight: 48)
                         if step == .register {
                             Divider()
-                            passwordField("Repeat password", value: $repeated, new: true, field: .repeated)
+                            passwordField("Паўтарыце пароль", value: $repeated, new: true, field: .repeated)
                                 .frame(minHeight: 48)
                         }
                     }
                     if step == .login {
-                        Button("Forgot password?") { move(to: .requestReset) }
+                        Button("Забылі пароль?") { move(to: .requestReset) }
                             .background { trackButton(.requestReset) }
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     } else {
                         Divider()
-                        Toggle("I consent to Slouka using my email to manage my account.", isOn: $consent)
+                        Toggle("Даю згоду на выкарыстанне маёй электроннай пошты для кіравання ўліковым запісам у Sloŭka.", isOn: $consent)
                             .toggleStyle(.switch)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -176,16 +176,16 @@ struct AuthenticationView: View {
                 if step == .login {
                     Divider()
                     Button { move(to: .register) } label: {
-                        Text("Create an account").frame(maxWidth: .infinity)
+                        Text("Стварыць уліковы запіс").frame(maxWidth: .infinity)
                     }
                     .secondaryActionStyle().controlSize(.large)
                     .background { trackButton(.register) }
                 }
             } else if step == .requestReset {
-                Text("Enter your email address to request a password reset code.")
+                Text("Увядзіце адрас пошты, каб атрымаць код для скіду пароля.")
                     .font(.subheadline).padding(.horizontal, 6)
                 recoveryCard {
-                    Label("Account email", systemImage: "envelope").font(.headline)
+                    Label("Электронная пошта", systemImage: "envelope").font(.headline)
                     AccountFieldGroup { emailField.frame(minHeight: 48) }
                 }
                 .scaleEffect(x: 1 - resetFold * 0.06, y: 1 - resetFold * 0.55)
@@ -204,18 +204,18 @@ struct AuthenticationView: View {
                     .id("stationery")
                 if step == .reset {
                     HStack {
-                        Button("Edit email") { move(to: .requestReset) }
+                        Button("Змяніць адрас") { move(to: .requestReset) }
                         Spacer()
-                        Button("Send a new code") {
+                        Button("Запытаць новы код") {
                             Task { await state.perform { try await manager.requestReset(email: email); await replaceLetter() } }
                         }
                     }.font(.subheadline)
                     recoveryCard {
                         AccountFieldGroup {
-                            passwordField("New password", value: $password, new: true, field: .password)
+                            passwordField("Новы пароль", value: $password, new: true, field: .password)
                                 .frame(minHeight: 48)
                             Divider()
-                            passwordField("Repeat password", value: $repeated, new: true, field: .repeated)
+                            passwordField("Паўтарыце пароль", value: $repeated, new: true, field: .repeated)
                                 .frame(minHeight: 48)
                         }
                     }
@@ -236,7 +236,7 @@ struct AuthenticationView: View {
     }
 
     private var emailField: some View {
-        TextField("Email", text: $email)
+        TextField("Электронная пошта", text: $email)
             .focused($field, equals: .email)
             .submitLabel(step == .requestReset ? .done : .next)
             .onSubmit { field = step == .requestReset ? nil : .password }
@@ -261,17 +261,17 @@ struct AuthenticationView: View {
         VStack(spacing: 6) {
             if step != .confirm || state.error != nil {
                 Button { Task { await submit() } } label: {
-                    Text(step == .requestReset ? "Send code" : step.title).frame(maxWidth: .infinity)
+                    Text(step == .requestReset ? "Атрымаць код" : step.title).frame(maxWidth: .infinity)
                 }
                 .primaryActionStyle().controlSize(.large)
             }
             if step == .confirm && acceptedTokens == nil {
-                Button("Send a new code") {
+                Button("Запытаць новы код") {
                     Task {
                         await state.perform {
                             try await manager.resend(email: email, password: password)
                             await replaceLetter()
-                            notice = "A new code has been requested."
+                            notice = "Праверце пошту і ўвядзіце код з апошняга ліста."
                         }
                     }
                 }.frame(minHeight: 44)
@@ -286,7 +286,7 @@ struct AuthenticationView: View {
 
     private func letter(height: CGFloat) -> some View {
         RegistrationLetter(email: email, openness: open ? 1 : 0, impression: stamped ? 1 : 0,
-                           stampText: step == .reset ? "PASSWORD RESET" : "EMAIL VERIFIED", reduceMotion: reduceMotion) {
+                           resettingPassword: step == .reset, reduceMotion: reduceMotion) {
             CodeField(code: $code)
                 .focused($field, equals: .code)
                 .id(Field.code)
@@ -364,14 +364,14 @@ struct AuthenticationView: View {
             try PasswordRules.email(email)
             switch step {
             case .login:
-                guard password.nonblank != nil else { throw Message("Enter a password.") }
+                guard password.nonblank != nil else { throw Message("Увядзіце пароль.") }
                 try await manager.login(email: email, password: password) {
                     showStationery()
                     if !reduceMotion { await animate(0.42) { shine = 1 } }
                 }
             case .register:
                 try PasswordRules.newPassword(password, confirmation: repeated)
-                guard consent else { throw Message("Confirm your consent to continue.") }
+                guard consent else { throw Message("Каб працягнуць, пацвердзіце сваю згоду.") }
                 try await manager.register(email: email, password: password, consent: consent)
                 showStationery()
                 await animate(0.58) { signature = 1 }
@@ -411,7 +411,7 @@ struct AuthenticationView: View {
                 if !reduceMotion { try? await Task.sleep(for: .milliseconds(350)) }
                 await animate(0.28) { travel = -1 }
                 move(to: .login)
-                notice = "Password changed. Log in with your new password."
+                notice = "Пароль зменены. Увайдзіце з новым паролем."
             }
         }
         if state.error != nil {
@@ -443,17 +443,17 @@ private struct CodeField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Email code")
+            Text("Код з ліста")
                 .font(.subheadline).foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            TextField("6 characters", text: Binding(get: { code }, set: { value in
+            TextField("6 знакаў", text: Binding(get: { code }, set: { value in
                 code = String(value.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(6))
             }))
             .textFieldStyle(.plain)
             .textContentType(.oneTimeCode).keyboardType(.asciiCapable)
             .textInputAutocapitalization(.characters).autocorrectionDisabled()
             .font(.body.monospaced()).frame(minHeight: 44)
-            .accessibilityLabel("Six-character email code")
+            .accessibilityLabel("Код з ліста, шэсць знакаў")
             Divider()
         }
     }
@@ -480,7 +480,7 @@ extension AuthenticationView {
     }
 }
 
-#Preview("Login and registration") {
+#Preview("Уваход і рэгістрацыя") {
     AuthenticationView.preview
 }
 #endif

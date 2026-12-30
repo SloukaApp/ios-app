@@ -49,7 +49,7 @@ struct AccountManager {
     }
 
     func revoke(_ device: Device, account: Account) async throws {
-        guard let current = account.tokens.deviceId, current != device.id else { throw Message("Use Sign out for the current device.") }
+        guard let current = account.tokens.deviceId, current != device.id else { throw Message("Каб выйсці на гэтай прыладзе, націсніце «Выйсці».") }
         do {
             _ = try await api.data("DELETE", "auth/devices/\(device.id)", owner: account.sessionId)
         } catch let failure as HTTPFailure where failure.status == 404 {}

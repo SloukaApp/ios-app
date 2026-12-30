@@ -21,11 +21,11 @@ final class SearchManager {
         term = input.trimmed.lowercased()
         guard !term.isEmpty else { return }
         guard term.unicodeScalars.count <= 200, !input.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else {
-            message = "Enter up to 200 characters on one line."
+            message = "Увядзіце да 200 знакаў у адзін радок."
             return
         }
         guard submit || term.unicodeScalars.count >= 2 else {
-            message = "Type more characters or press Search."
+            message = "Увядзіце яшчэ адзін знак або націсніце «Пошук»."
             return
         }
         nextPage = 1
@@ -54,7 +54,7 @@ final class SearchManager {
                 nextPage = added.isEmpty || complete ? nil : page + 1
             } catch {
                 guard !Task.isCancelled else { return }
-                message = error.localizedDescription
+                message = error.userMessage
                 failed = true
             }
             busy = false
