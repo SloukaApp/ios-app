@@ -36,7 +36,7 @@ services:
     restart: unless-stopped
   migrate:
     <<: *app
-    command: ["alembic", "upgrade", "head"]
+    command: ["sh", "-ec", "alembic upgrade head && python -m src.importer ensure"]
     depends_on:
       database: {condition: service_healthy}
   worker:

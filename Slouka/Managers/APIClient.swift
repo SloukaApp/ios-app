@@ -24,7 +24,10 @@ struct HTTPFailure: LocalizedError {
         case "Confirmation saved but email could not be queued; request a new confirmation after the cooldown":
             return "Не атрымалася адправіць ліст. Запытайце новы код крыху пазней."
         case "Authorization conflict; retry the operation": return "Памылка аўтарызацыі. Паспрабуйце яшчэ раз."
-        case "Dictionary service unavailable", "Invalid dictionary response", "Search cache unavailable":
+        case "Word not found": return "Слова не знойдзена. Паспрабуйце выканаць пошук нанова."
+        case "Dictionary service unavailable", "Search cache unavailable":
+            return "Слоўнік часова недаступны. Паспрабуйце пазней."
+        case "Invalid dictionary response":
             return "Не атрымалася выканаць пошук. Паспрабуйце пазней."
         case "Session or card not found": return "Не атрымалася знайсці сеанс практыкі або картку."
         case "Conflicting review": return "Не атрымалася захаваць ацэнку. Магчыма, вы ўжо ацанілі гэтую картку."
@@ -142,6 +145,8 @@ final class APIClient {
         var parts = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!
         parts.path += path
         parts.queryItems = query.isEmpty ? nil : query
+        // Form-style query parsers interpret a literal plus as a space.
+        parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
         guard let url = parts.url else { throw URLError(.badURL) }
         var request = URLRequest(url: url)
         request.httpMethod = method

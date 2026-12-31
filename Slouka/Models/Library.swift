@@ -48,39 +48,6 @@ struct Card: Codable, Identifiable, Equatable {
     }
 }
 
-struct Article: Codable, Identifiable, Equatable {
-    struct Source: Codable, Equatable {
-        let dictionaryId: String
-        let dictionaryName: String
-        let articleId: String
-    }
-    struct Definition: Codable, Equatable {
-        struct Sample: Codable, Equatable { let text: String }
-        let text: String
-        let examples: [Sample]
-    }
-    let word: String
-    let grammar: String?
-    let homonym: String?
-    let source: Source
-    let definitions: [Definition]
-    var id: String { "\(source.dictionaryId)/\(source.articleId)/\(word)/\(homonym ?? "")" }
-    var displayGrammar: String? {
-        guard let grammar else { return nil }
-        return String(grammar.drop(while: { $0 == "," || $0.isWhitespace })).nonblank
-    }
-    var title: String { [word, homonym?.nonblank].compactMap { $0 }.joined(separator: " ") }
-}
-
-struct SearchPage: Decodable {
-    struct Pagination: Decodable {
-        let upstreamTotal: Int
-        let upstreamRelation: String
-    }
-    let items: [Article]
-    let pagination: Pagination
-}
-
 struct NewMeaning: Encodable {
     let definition: String
     let dictionaryName: String?
