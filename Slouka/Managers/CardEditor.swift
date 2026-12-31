@@ -10,19 +10,48 @@ final class CardEditor: Identifiable {
     private(set) var original: Card?
     private var createdNeedsCaching = false
 
-    init(deck: String, card: Card? = nil, article: Article? = nil) {
+    init(deck: String, card: Card? = nil) {
         self.deck = deck
         original = card
-        word = card?.word ?? article?.word ?? ""
+        word = card?.word ?? ""
         note = card?.note ?? ""
-        if let existing = card?.meanings { meanings = existing }
-        else {
-            meanings = article?.definitions.filter { $0.text.nonblank != nil }.map { definition in
-                Meaning(id: UUID().uuidString, definition: definition.text, dictionaryName: article?.source.dictionaryName,
-                        examples: definition.examples.filter { $0.text.nonblank != nil }.map { Example(id: UUID().uuidString, text: $0.text) })
-            } ?? []
-            if meanings.isEmpty { meanings.append(Self.blankMeaning()) }
+        meanings = card?.meanings ?? [Self.blankMeaning()]
+    }
+
+    convenience init(deck: String, word: WordDetail, synonyms: Bool = false) {
+        self.init(deck: deck)
+        self.word = word.lemma
+        if synonyms {
+            meanings = word.synonyms.compactMap { group in
+                let members = group.members.filter {
+                    $0.wordId != word.id && !($0.wordId == nil && $0.spelling == word.lemma)
+                }.map(\.title)
+                return Self.meaning(members.joined(separator: ", "),
+                                    dictionary: word.attribution(source: group.source, locator: group.locator), examples: [])
+            }
+        } else {
+            meanings = word.senses.flatMap(\.definitions).compactMap { definition in
+                Self.meaning(definition.text,
+                             dictionary: word.attribution(source: definition.source, locator: definition.locator),
+                             examples: definition.examples.map(\.fullText))
+            }
         }
+        if meanings.isEmpty { meanings = [Self.blankMeaning()] }
+    }
+
+    convenience init(deck: String, translation: TranslationEntry) {
+        self.init(deck: deck)
+        word = translation.word
+        meanings = translation.translations.compactMap {
+            Self.meaning($0.text, dictionary: translation.source.dictionaryName, examples: $0.examples)
+        }
+        if meanings.isEmpty { meanings = [Self.blankMeaning()] }
+    }
+
+    private static func meaning(_ text: String, dictionary: String, examples: [String]) -> Meaning? {
+        guard text.nonblank != nil else { return nil }
+        return Meaning(id: UUID().uuidString, definition: text, dictionaryName: dictionary,
+                       examples: examples.compactMap(\.nonblank).map { Example(id: UUID().uuidString, text: $0) })
     }
 
     static func blankMeaning() -> Meaning {

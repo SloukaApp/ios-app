@@ -8,10 +8,10 @@ actor TestServer: HTTPTransport {
         let path: String
         let status: Int
         let json: String
-        let check: @Sendable (URLRequest) throws -> Void
+        let check: @Sendable (URLRequest) async throws -> Void
 
         init(_ method: String, _ path: String, _ status: Int = 200, _ json: String = "",
-             check: @escaping @Sendable (URLRequest) throws -> Void = { _ in }) {
+             check: @escaping @Sendable (URLRequest) async throws -> Void = { _ in }) {
             self.method = method
             self.path = path
             self.status = status
@@ -23,13 +23,13 @@ actor TestServer: HTTPTransport {
     private var replies: [Reply]
     init(_ replies: [Reply]) { self.replies = replies }
 
-    func response(for request: URLRequest) throws -> (Data, HTTPURLResponse) {
+    func response(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         guard !replies.isEmpty else { XCTFail("Unexpected request"); throw URLError(.badURL) }
         let next = replies.removeFirst()
         let url = try XCTUnwrap(request.url)
         XCTAssertEqual(request.httpMethod, next.method)
         XCTAssertEqual(url.path(percentEncoded: false), "/api/v1/" + next.path)
-        try next.check(request)
+        try await next.check(request)
         if next.status == 0 { throw URLError(.networkConnectionLost) }
         return (Data(next.json.utf8), HTTPURLResponse(url: url, statusCode: next.status, httpVersion: nil, headerFields: nil)!)
     }
@@ -68,4 +68,18 @@ struct Fixture {
 
 func jsonBody(_ request: URLRequest) throws -> [String: Any] {
     try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(request.httpBody)) as? [String: Any])
+}
+
+extension Fixture {
+    // Synthetic API contracts shared with SloukaApp/backend tests/fixtures/words.
+    static func dictionary(_ name: String) throws -> String {
+        let url = try XCTUnwrap(Bundle(for: SearchTests.self).url(forResource: name, withExtension: "json", subdirectory: "Words"))
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+}
+
+func parameters(_ request: URLRequest) throws -> [String: String] {
+    let url = try XCTUnwrap(request.url)
+    let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+    return Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") })
 }
