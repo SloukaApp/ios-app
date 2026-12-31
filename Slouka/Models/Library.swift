@@ -13,6 +13,18 @@ struct Deck: Codable, Identifiable, Equatable {
     var cardCounts: CardCounts?
 }
 
+struct SharedDeck: Decodable {
+    let id: String
+    let name: String
+    let cards: [SharedCard]?
+}
+
+struct SharedCard: Codable, Identifiable {
+    let id: String
+    let word: String
+    let meanings: [Meaning]?
+}
+
 struct Example: Codable, Identifiable, Equatable {
     let id: String
     var text: String

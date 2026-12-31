@@ -55,7 +55,7 @@ struct EmptyResponse: Decodable {}
 final class APIClient {
     private(set) var account: Account?
     var passwordChanged = false
-    private let baseURL: URL
+    let baseURL: URL
     private let transport: any HTTPTransport
     private let storage: AccountStorage
     private var refreshing: (id: UUID, task: Task<Tokens, Error>)?

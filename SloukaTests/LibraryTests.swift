@@ -179,6 +179,38 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(editor.meanings.first?.dictionaryName, "Руска-беларускі слоўнік")
         await f.server.verify()
     }
+
+    func testSharedDeckPreviewAndCloneSurviveRefreshFailure() async throws {
+        let id = UUID().uuidString.lowercased()
+        let path = "decks/\(id)"
+        let f = try Fixture([
+            .init("PATCH", path, 200, #"{"id":"\#(id)","name":"Fruit","visibility":"by_link"}"#) { request in
+                XCTAssertEqual(try jsonBody(request)["visibility"] as? String, "by_link")
+            },
+            .init("GET", path + "/shared", 200, #"{"id":"\#(id)","name":"Fruit"}"#),
+            .init("GET", path + "/shared/cards/", 200, #"{"items":[{"id":"c","word":"яблык"}],"total":1}"#),
+            .init("GET", path + "/shared/cards/c", 200, Fixture.card),
+            .init("POST", path + "/clone", 201, #"{"id":"copy","name":"Copy","visibility":"private"}"#) { request in
+                XCTAssertEqual(try jsonBody(request)["name"] as? String, "Copy")
+            },
+            .init("GET", "decks/", 0)
+        ])
+        let deck = Deck(id: id, name: "Fruit", visibility: "private")
+        try await f.library.saveDeck(deck.name, existing: deck, shared: true)
+        let url = f.library.sharedLink(for: deck).absoluteString
+        XCTAssertEqual(url, "https://example.invalid/api/v1/\(path)/shared")
+        XCTAssertThrowsError(try f.library.sharedDeckID(url.replacingOccurrences(of: "example.invalid", with: "other.example")))
+        XCTAssertThrowsError(try f.library.sharedDeckID(url.replacingOccurrences(of: id, with: "bad")))
+        XCTAssertThrowsError(try f.library.sharedDeckID(url + "/cards/"))
+        let preview = try await f.library.previewDeck(url)
+        let card = try await f.library.sharedCard(XCTUnwrap(preview.cards?.first), in: preview)
+        XCTAssertEqual(card.meanings?.first?.definition, "Плод.")
+        try await f.library.clone(preview, name: " Copy ")
+        try f.library.restore()
+        XCTAssertEqual(f.library.decks.first?.id, "copy")
+        XCTAssertEqual(f.library.decks.first?.cardCounts?.new, 1)
+        await f.server.verify()
+    }
 }
 
 extension LibraryTests {

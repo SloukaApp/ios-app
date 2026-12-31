@@ -3,16 +3,10 @@ import SwiftUI
 struct DictionaryView: View {
     var opening = OpeningTransition()
     @State private var articleSource = ""
-    let library: LibraryManager
-    let initialDeck: String
-    @State private var search: SearchManager
+    @Bindable var search: SearchManager
+    private var library: LibraryManager { search.library }
+    var initialDeck = ""
     @State private var editor: CardEditor?
-
-    init(library: LibraryManager, initialDeck: String = "") {
-        self.library = library
-        self.initialDeck = initialDeck
-        _search = State(initialValue: SearchManager(library: library))
-    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -23,10 +17,6 @@ struct DictionaryView: View {
                     if let article = search.visibleArticle { proxy.scrollTo(article, anchor: .top) }
                 }
         }
-        .searchable(text: $search.input, placement: .navigationBarDrawer(displayMode: .always), prompt: "Пошук слоў")
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .onSubmit(of: .search) { search.submit() }
         .adaptiveSheet(item: $search.selection) { selection in
             WordDetailView(selection: selection, search: search, deck: preferredDeck)
                 .openedFrom(selection.sourceID, in: opening.match)

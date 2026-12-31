@@ -29,11 +29,6 @@ final class OpeningSources {
         return !rect.isEmpty && rect.intersects(window.bounds) ? rect : nil
     }
 
-    func snapshot(for id: String) -> UIView? {
-        guard let window = views.object(forKey: id as NSString)?.window,
-              let rect = frame(for: id, in: window) else { return nil }
-        return window.resizableSnapshotView(from: rect, afterScreenUpdates: false, withCapInsets: .zero)
-    }
 }
 
 private struct OpeningMarker: UIViewRepresentable {
@@ -181,30 +176,25 @@ private struct AdaptiveDialog<Item: Identifiable, Screen: View>: ViewModifier {
     @ViewBuilder var screen: (Item) -> Screen
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.verticalSizeClass) private var heightClass
-    @State private var compact: Item?
-    @State private var regular: Item?
+    @State private var useSheet: Bool?
+
+    // Keep the selected presentation style during rotation. SwiftUI owns dismissal
+    // through the original binding, so an old completion cannot clear a new item.
+    private func binding(sheet: Bool) -> Binding<Item?> {
+        Binding(get: {
+            let regular = useSheet ?? (widthClass == .regular && heightClass != .compact)
+            return regular == sheet ? item : nil
+        }, set: { item = $0 })
+    }
 
     func body(content: Content) -> some View {
         content
-            .overlay {
-                Color.black.opacity(item == nil ? 0 : 0.18)
-                    .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
-            }
-            .fullScreenCover(item: $compact, onDismiss: finish) { item in
-                screen(item)
-            }
-            .sheet(item: $regular, onDismiss: finish) { item in
+            .fullScreenCover(item: binding(sheet: false), onDismiss: onDismiss, content: screen)
+            .sheet(item: binding(sheet: true), onDismiss: onDismiss) { item in
                 screen(item).presentationBackgroundInteraction(.disabled)
             }
-            .onChange(of: item?.id, initial: true) { _, _ in
-                if item == nil { compact = nil; regular = nil }
-                else if regular != nil || (compact == nil && widthClass == .regular && heightClass != .compact) { regular = item }
-                else { compact = item }
+            .onChange(of: item?.id, initial: true) { _, id in
+                useSheet = id == nil ? nil : (useSheet ?? (widthClass == .regular && heightClass != .compact))
             }
-    }
-
-    private func finish() {
-        item = nil
-        onDismiss?()
     }
 }

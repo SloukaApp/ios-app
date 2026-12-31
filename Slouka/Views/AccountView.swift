@@ -6,7 +6,7 @@ enum AccountDestination: String {
     @MainActor @ViewBuilder func screen(account: Account, manager: AccountManager) -> some View {
         switch self {
         case .account: AccountView(account: account, manager: manager)
-        case .settings: AppSettingsView()
+        case .settings: AppSettingsView(account: account, manager: manager)
         }
     }
 }
@@ -53,23 +53,20 @@ struct AccountMenu: View {
 private struct AccountView: View {
     let account: Account
     let manager: AccountManager
-    var opening = OpeningTransition()
 
     var body: some View {
         Form {
             Section("Уліковы запіс Sloŭka") { Label(account.email, systemImage: "person.crop.circle.fill") }
             Section("Бяспека") {
                 NavigationLink {
-                    ChangePasswordView(account: account, manager: manager).openedFrom("password", in: opening.match)
+                    ChangePasswordView(account: account, manager: manager)
                 } label: {
                     Text("Змяніць пароль").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .opensScreen("password", in: opening.match)
                 }
                 NavigationLink {
-                    DevicesView(account: account, manager: manager).openedFrom("sessions", in: opening.match)
+                    DevicesView(account: account, manager: manager)
                 } label: {
                     Text("Сеансы").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .opensScreen("sessions", in: opening.match)
                 }
             }
         }
@@ -177,11 +174,21 @@ private struct DevicesView: View {
 }
 
 struct AppSettingsView: View {
+    @Environment(\.replayOnboarding) private var replayOnboarding
+    let account: Account
+    let manager: AccountManager
     @AppStorage("flameMode") private var mode = "dynamic"
     @AppStorage("flameTransitions") private var transitions = true
 
     var body: some View {
         Form {
+            Section {
+                NavigationLink {
+                    ReminderView(account: account, manager: manager)
+                } label: {
+                    Label("Часавы пояс і напаміны", systemImage: "bell")
+                }
+            }
             Section("Агеньчык серыі") {
                 Picker("Рэжым агеньчыка", selection: $mode) {
                     Text("Выключаны").tag("off")
@@ -189,6 +196,11 @@ struct AppSettingsView: View {
                     Text("Дынамічны").tag("dynamic")
                 }
                 Toggle("Аднаразовыя пераходы", isOn: $transitions)
+            }
+            if let replayOnboarding {
+                Button(action: replayOnboarding) {
+                    Label("Паўтарыць знаёмства з праграмай", systemImage: "arrow.counterclockwise")
+                }
             }
         }.navigationTitle("Налады")
     }

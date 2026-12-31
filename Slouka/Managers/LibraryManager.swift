@@ -6,6 +6,7 @@ final class LibraryManager {
     let api: APIClient
     let account: Account
     let cache: LibraryCache
+    let activity: ActivityStore
     private(set) var decks: [Deck] = []
     private(set) var cards: [String: [Card]] = [:]
     private var revisions: [String: Int] = [:]
@@ -14,6 +15,7 @@ final class LibraryManager {
         self.api = api
         self.account = account
         self.cache = cache
+        activity = ActivityStore(cache: cache)
     }
 
     func restore() throws { decks = try cache.read("decks") ?? [] }
@@ -25,15 +27,53 @@ final class LibraryManager {
         try storeDecks(result)
     }
 
-    func saveDeck(_ name: String, existing: Deck?) async throws {
+    func saveDeck(_ name: String, existing: Deck?, shared: Bool? = nil) async throws {
+        var fields = ["name": name.trimmed]
+        if let existing, let shared, existing.visibility != "public", shared != (existing.visibility == "by_link") {
+            fields["visibility"] = shared ? "by_link" : "private"
+        }
         let path = existing.map { "decks/\($0.id)" } ?? "decks/"
         var deck: Deck = try await api.request(existing == nil ? "POST" : "PATCH", path, owner: account.sessionId,
-                                               body: APIClient.body(["name": name.trimmed]))
+                                               body: APIClient.body(fields))
         deck.cardCounts = decks.first { $0.id == deck.id }?.cardCounts ?? CardCounts()
         var updated = decks
         if let index = updated.firstIndex(where: { $0.id == deck.id }) { updated[index] = deck }
         else { updated.insert(deck, at: 0) }
         try storeDecks(updated)
+    }
+
+    func sharedLink(for deck: Deck) -> URL {
+        api.baseURL.appending(path: "decks/\(deck.id)/shared")
+    }
+
+    func sharedDeckID(_ input: String) throws -> String {
+        guard let url = URL(string: input.trimmed),
+              let id = UUID(uuidString: url.deletingLastPathComponent().lastPathComponent),
+              url == api.baseURL.appending(path: "decks/\(url.deletingLastPathComponent().lastPathComponent)/shared")
+        else { throw Message("Устаўце поўную спасылку на калоду Sloŭka.") }
+        return id.uuidString.lowercased()
+    }
+
+    func previewDeck(_ input: String) async throws -> SharedDeck {
+        let id = try sharedDeckID(input)
+        let path = "decks/\(id)/shared"
+        let deck: SharedDeck = try await api.request("GET", path, owner: account.sessionId)
+        guard deck.id == id else { throw URLError(.cannotParseResponse) }
+        let cards: [SharedCard] = try await allPages(path + "/cards/")
+        return SharedDeck(id: id, name: deck.name, cards: cards)
+    }
+
+    func sharedCard(_ card: SharedCard, in deck: SharedDeck) async throws -> SharedCard {
+        try await api.request("GET", "decks/\(deck.id)/shared/cards/\(card.id)", owner: account.sessionId)
+    }
+
+    func clone(_ deck: SharedDeck, name: String) async throws {
+        var copy: Deck = try await api.request("POST", "decks/\(deck.id)/clone", owner: account.sessionId,
+                                               body: APIClient.body(["name": name.trimmed]))
+        copy.cardCounts = CardCounts(total: deck.cards?.count ?? 0, new: deck.cards?.count ?? 0)
+        // The clone is committed. A failed refresh must not prompt a second POST.
+        try? storeDecks([copy] + decks.filter { $0.id != copy.id })
+        try? await refreshDecks()
     }
 
     func deleteDeck(_ deck: Deck) async throws {
